@@ -90,10 +90,11 @@ def _print_banner() -> tuple[str, str]:
 
 def _print_header(section_title: str) -> None:
     console.print(f"[dim white]{_DIVIDER}[/dim white]")
-    console.print("[bold white]    .---.---.[/bold white]      [bold white]C I P H E R M I N D[/bold white]")
-    console.print("[white]   ( (  |  ) )[/white]     [dim white]HYBRID CRYPTOGRAPHY & REASONING SUITE[/dim white]")
-    console.print("[white]   ( (  |  ) )[/white]     [dim white]─────────────────────────────────────[/dim white]")
-    console.print("[bold white]    '---'---'[/bold white]      [dim white]Autonomous ReAct & Deterministic Engine[/dim white]")
+    console.print("[bold white]    .---.   |   .---.[/bold white]      [bold white]C I P H E R M I N D[/bold white]")
+    console.print(r"[white]   /  ∑  \  |  /  π  \ [/white]    [dim white]HYBRID CRYPTOGRAPHY & REASONING SUITE[/dim white]")
+    console.print("[white]  (  ( ≡ )--⊕--( ≡ )  )[/white]    [dim white]─────────────────────────────────────[/dim white]")
+    console.print(r"[white]   \  ∫  /  |  \  √  /[/white]     [dim white]Autonomous ReAct & Deterministic Engine[/dim white]")
+    console.print("[bold white]    '---'   |   '---'[/bold white]      [dim white]v0.1.0 // Deterministic + ReAct Core[/dim white]")
     console.print(f"[dim white]{_DIVIDER}[/dim white]")
     console.print(f"[bold white]{section_title}[/bold white]")
 
