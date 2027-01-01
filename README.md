@@ -3,15 +3,11 @@
 ![CipherMind CLI Demo](assets/demo.png)
 
 ```text
-        .-""""-.   .-""""-.
-      .'  .-.  \ /  .-.  `.
-     /   (   )  |  (   )   \
-    |  .-`-'-.  |  .-`-'-.  |
-    | | CIPHER | | | MIND | |
-    |  `-.___.' | `.___.-'  |
-     \          |          /
-      `.        |        .'
-        `-.___ CIPHERMIND'
+    .---.   |   .---.      C I P H E R M I N D
+   /  ∑  \  |  /  π  \     HYBRID CRYPTOGRAPHY & REASONING SUITE
+  (  ( ≡ )--⊕--( ≡ )  )    ─────────────────────────────────────
+   \  ∫  /  |  \  √  /     Autonomous ReAct & Deterministic Engine
+    '---'   |   '---'      v0.1.0 // Deterministic + ReAct Core
 ```
 
 **CipherMind** is a Python toolkit for cryptography education and authorized CTF challenges. Its **Hybrid Deterministic-First + ReAct AI Agent** architecture attempts local decoding and mathematical solvers first, then delegates unresolved cases to an agent that selects tools and tests hypotheses. Deterministic results are verifiable; the LLM orchestrates tools rather than serving as an unchecked source of cryptographic answers.
