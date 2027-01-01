@@ -1,0 +1,51 @@
+sample_id,category,difficulty,expected,predicted,solved,iterations,latency_seconds,error
+hash_md5_1,hash,easy,MD5,MD5,True,0,0.0002,
+hash_md5_2,hash,easy,MD5,MD5,True,0,0.0,
+hash_sha1_1,hash,easy,SHA-1,SHA-1,True,0,0.0,
+hash_sha1_2,hash,easy,SHA-1,SHA-1,True,0,0.0,
+hash_sha256_1,hash,easy,SHA-256,SHA-256,True,0,0.0,
+hash_sha256_2,hash,easy,SHA-256,SHA-256,True,0,0.0,
+hash_bcrypt_1,hash,easy,Bcrypt,Bcrypt,True,0,0.0,
+hash_bcrypt_2,hash,easy,Bcrypt,Bcrypt,True,0,0.0,
+hash_argon2_1,hash,easy,Argon2,Argon2,True,0,0.0,
+hash_argon2_2,hash,easy,Argon2,Argon2,True,0,0.0,
+enc_b64_hex,nested_encoding,easy,CTF{b64_hex_layer},,False,0,0.0574,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+enc_hex_b64,nested_encoding,easy,CTF{hex_b64_layer},,False,0,0.0075,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+enc_hex_rot13,nested_encoding,easy,CTF{hex_rot13_layer},,False,0,0.0092,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+enc_b64_rot13,nested_encoding,easy,CTF{b64_rot13_layer},,False,0,0.0055,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+enc_b64_b64,nested_encoding,easy,CTF{double_b64_ok},,False,0,0.005,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+enc_hex_hex,nested_encoding,easy,CTF{double_hex_ok},,False,0,0.0057,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+enc_b64_hex_rot13,nested_encoding,medium,CTF{triple_b64_hex_rot13},,False,0,0.0065,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+enc_hex_b64_rot13,nested_encoding,medium,CTF{triple_hex_b64_rot13},,False,0,0.006,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+enc_b64_rot13_hex,nested_encoding,medium,CTF{triple_b64_rot13_hex},,False,0,0.0051,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+enc_b64_b64_hex,nested_encoding,medium,CTF{triple_b64_b64_hex},,False,0,0.0051,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+ctf_rsa_small_e,ctf_file,hard,CTF{bench_rsa_e3},,False,0,0.0051,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+ctf_rsa_e5,ctf_file,hard,CTF{bench_rsa_e5},,False,0,0.005,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+ctf_rsa_small_n,ctf_file,hard,CTF{rs4},,False,0,0.0049,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+ctf_xor_repeating,ctf_file,medium,CTF{bench_rep_xor},,False,0,0.0048,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+ctf_xor_crib,ctf_file,hard,CTF{xor_crib_attack},,False,0,0.005,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+ctf_xor_single_byte,ctf_file,medium,CTF{bench_xor_1byte},,False,0,0.0054,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+ctf_b64_xor,ctf_file,medium,CTF{bench_b64_xor},,False,0,0.0055,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+ctf_caesar_shift,ctf_file,easy,CTF{bench_caesar_7},,False,0,0.0059,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+ctf_caesar_unknown,ctf_file,medium,CTF{caesar_bruteforce},,False,0,0.0053,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"
+ctf_vigenere,ctf_file,medium,CTF{vigenere_classic},,False,0,0.005,"Client error '400 Bad Request' for url 'http://localhost:11434/api/chat'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/400"

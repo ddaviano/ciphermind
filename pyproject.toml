@@ -1,0 +1,35 @@
+[project]
+name = "ciphermind"
+version = "0.1.0"
+description = "Backend-agnostic hybrid toolkit combining deterministic cryptography analysis with an autonomous AI agent for CTF challenges."
+readme = "README.md"
+authors = [
+    { name = "ddaviano", email = "davidwahyuardiann@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "httpx>=0.28.1",
+    "pycryptodome>=3.23.0",
+    "pydantic>=2.10.0",
+    "pyyaml>=6.0.2",
+    "rich>=13.9.0",
+    "sympy>=1.14.0",
+    "typer>=0.15.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[project.scripts]
+ciphermind = "ciphermind.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+# Memudahkan pytest menemukan paket di dalam folder src/ tanpa perlu install ulang setiap kali edit
+pythonpath = ["src"]
+testpaths = ["tests"]

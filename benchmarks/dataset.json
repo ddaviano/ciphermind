@@ -1,0 +1,272 @@
+[
+  {
+    "id": "hash_md5_1",
+    "category": "hash",
+    "difficulty": "easy",
+    "mode": "scan",
+    "input": "5d41402abc4b2a76b9719d911017c592",
+    "expected": "MD5",
+    "prompt": "Identifikasi tipe hash berikut menggunakan detect_pattern: 5d41402abc4b2a76b9719d911017c592"
+  },
+  {
+    "id": "hash_md5_2",
+    "category": "hash",
+    "difficulty": "easy",
+    "mode": "scan",
+    "input": "365d3c9efaf628d64eaf430f800c0549",
+    "expected": "MD5",
+    "prompt": "Identifikasi tipe hash berikut menggunakan detect_pattern: 365d3c9efaf628d64eaf430f800c0549"
+  },
+  {
+    "id": "hash_sha1_1",
+    "category": "hash",
+    "difficulty": "easy",
+    "mode": "scan",
+    "input": "aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d",
+    "expected": "SHA-1",
+    "prompt": "Identifikasi tipe hash berikut menggunakan detect_pattern: aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d"
+  },
+  {
+    "id": "hash_sha1_2",
+    "category": "hash",
+    "difficulty": "easy",
+    "mode": "scan",
+    "input": "51144d87d3704f1362a567e7d8fd2922fd64db01",
+    "expected": "SHA-1",
+    "prompt": "Identifikasi tipe hash berikut menggunakan detect_pattern: 51144d87d3704f1362a567e7d8fd2922fd64db01"
+  },
+  {
+    "id": "hash_sha256_1",
+    "category": "hash",
+    "difficulty": "easy",
+    "mode": "scan",
+    "input": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824",
+    "expected": "SHA-256",
+    "prompt": "Identifikasi tipe hash berikut menggunakan detect_pattern: 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+  },
+  {
+    "id": "hash_sha256_2",
+    "category": "hash",
+    "difficulty": "easy",
+    "mode": "scan",
+    "input": "31785d2e08adb10f46c3891f4e64b44094e7214898e57c911285d18f091ea41e",
+    "expected": "SHA-256",
+    "prompt": "Identifikasi tipe hash berikut menggunakan detect_pattern: 31785d2e08adb10f46c3891f4e64b44094e7214898e57c911285d18f091ea41e"
+  },
+  {
+    "id": "hash_bcrypt_1",
+    "category": "hash",
+    "difficulty": "easy",
+    "mode": "scan",
+    "input": "$2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW",
+    "expected": "Bcrypt",
+    "prompt": "Identifikasi tipe hash berikut menggunakan detect_pattern: $2b$12$EixZaYVK1fsbw1ZfbX3OXePaWxn96p36WQoeG6Lruj3vjPGga31lW"
+  },
+  {
+    "id": "hash_bcrypt_2",
+    "category": "hash",
+    "difficulty": "easy",
+    "mode": "scan",
+    "input": "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy",
+    "expected": "Bcrypt",
+    "prompt": "Identifikasi tipe hash berikut menggunakan detect_pattern: $2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy"
+  },
+  {
+    "id": "hash_argon2_1",
+    "category": "hash",
+    "difficulty": "easy",
+    "mode": "scan",
+    "input": "$argon2id$v=19$m=65536,t=3,p=4$c29tZXNhbHQ$RdescudvJCsgt3ub+b+dWRWJTmaaJObG",
+    "expected": "Argon2",
+    "prompt": "Identifikasi tipe hash berikut menggunakan detect_pattern: $argon2id$v=19$m=65536,t=3,p=4$c29tZXNhbHQ$RdescudvJCsgt3ub+b+dWRWJTmaaJObG"
+  },
+  {
+    "id": "hash_argon2_2",
+    "category": "hash",
+    "difficulty": "easy",
+    "mode": "scan",
+    "input": "$argon2i$v=19$m=16384,t=2,p=1$YW5vdGhlcnNhbHQ$9x8z7y6w5v4u3t2s1r0q",
+    "expected": "Argon2",
+    "prompt": "Identifikasi tipe hash berikut menggunakan detect_pattern: $argon2i$v=19$m=16384,t=2,p=1$YW5vdGhlcnNhbHQ$9x8z7y6w5v4u3t2s1r0q"
+  },
+  {
+    "id": "enc_b64_hex",
+    "category": "nested_encoding",
+    "difficulty": "easy",
+    "mode": "agent",
+    "input": "NDM1NDQ2N2I2MjM2MzQ1ZjY4NjU3ODVmNmM2MTc5NjU3Mjdk",
+    "expected": "CTF{b64_hex_layer}",
+    "prompt": "Decode string berlapis berikut lapis demi lapis menggunakan tool hingga menemukan flag CTF{...}: NDM1NDQ2N2I2MjM2MzQ1ZjY4NjU3ODVmNmM2MTc5NjU3Mjdk"
+  },
+  {
+    "id": "enc_hex_b64",
+    "category": "nested_encoding",
+    "difficulty": "easy",
+    "mode": "agent",
+    "input": "513152476532686c654639694e6a5266624746355a584a39",
+    "expected": "CTF{hex_b64_layer}",
+    "prompt": "Decode string berlapis berikut lapis demi lapis menggunakan tool hingga menemukan flag CTF{...}: 513152476532686c654639694e6a5266624746355a584a39"
+  },
+  {
+    "id": "enc_hex_rot13",
+    "category": "nested_encoding",
+    "difficulty": "easy",
+    "mode": "agent",
+    "input": "5047537b75726b5f65626731335f796e6c72657d",
+    "expected": "CTF{hex_rot13_layer}",
+    "prompt": "Decode string berlapis berikut lapis demi lapis menggunakan tool hingga menemukan flag CTF{...}: 5047537b75726b5f65626731335f796e6c72657d"
+  },
+  {
+    "id": "enc_b64_rot13",
+    "category": "nested_encoding",
+    "difficulty": "easy",
+    "mode": "agent",
+    "input": "UEdTe282NF9lYmcxM195bmxyZX0=",
+    "expected": "CTF{b64_rot13_layer}",
+    "prompt": "Decode string berlapis berikut lapis demi lapis menggunakan tool hingga menemukan flag CTF{...}: UEdTe282NF9lYmcxM195bmxyZX0="
+  },
+  {
+    "id": "enc_b64_b64",
+    "category": "nested_encoding",
+    "difficulty": "easy",
+    "mode": "agent",
+    "input": "UTFSR2UyUnZkV0pzWlY5aU5qUmZiMnQ5",
+    "expected": "CTF{double_b64_ok}",
+    "prompt": "Decode string berlapis berikut lapis demi lapis menggunakan tool hingga menemukan flag CTF{...}: UTFSR2UyUnZkV0pzWlY5aU5qUmZiMnQ5"
+  },
+  {
+    "id": "enc_hex_hex",
+    "category": "nested_encoding",
+    "difficulty": "easy",
+    "mode": "agent",
+    "input": "343335343436376236343666373536323663363535663638363537383566366636623764",
+    "expected": "CTF{double_hex_ok}",
+    "prompt": "Decode string berlapis berikut lapis demi lapis menggunakan tool hingga menemukan flag CTF{...}: 343335343436376236343666373536323663363535663638363537383566366636623764"
+  },
+  {
+    "id": "enc_b64_hex_rot13",
+    "category": "nested_encoding",
+    "difficulty": "medium",
+    "mode": "agent",
+    "input": "NTA0NzUzN2I2NzY1NzY2Mzc5NzI1ZjZmMzYzNDVmNzU3MjZiNWY2NTYyNjczMTMzN2Q=",
+    "expected": "CTF{triple_b64_hex_rot13}",
+    "prompt": "Decode string berlapis berikut lapis demi lapis menggunakan tool hingga menemukan flag CTF{...}: NTA0NzUzN2I2NzY1NzY2Mzc5NzI1ZjZmMzYzNDVmNzU3MjZiNWY2NTYyNjczMTMzN2Q="
+  },
+  {
+    "id": "enc_hex_b64_rot13",
+    "category": "nested_encoding",
+    "difficulty": "medium",
+    "mode": "agent",
+    "input": "554564546532646c646d4e35636c3931636d7466627a5930583256695a7a457a66513d3d",
+    "expected": "CTF{triple_hex_b64_rot13}",
+    "prompt": "Decode string berlapis berikut lapis demi lapis menggunakan tool hingga menemukan flag CTF{...}: 554564546532646c646d4e35636c3931636d7466627a5930583256695a7a457a66513d3d"
+  },
+  {
+    "id": "enc_b64_rot13_hex",
+    "category": "nested_encoding",
+    "difficulty": "medium",
+    "mode": "agent",
+    "input": "NDM1NDQ2N283NDcyNjk3MDZwNjU1czYyMzYzNDVzNzI2czc0MzEzMzVzNjg2NTc4N3E=",
+    "expected": "CTF{triple_b64_rot13_hex}",
+    "prompt": "Decode string berlapis berikut lapis demi lapis menggunakan tool hingga menemukan flag CTF{...}: NDM1NDQ2N283NDcyNjk3MDZwNjU1czYyMzYzNDVzNzI2czc0MzEzMzVzNjg2NTc4N3E="
+  },
+  {
+    "id": "enc_b64_b64_hex",
+    "category": "nested_encoding",
+    "difficulty": "medium",
+    "mode": "agent",
+    "input": "TkRNMU5EUTJOMkkzTkRjeU5qazNNRFpqTmpVMVpqWXlNell6TkRWbU5qSXpOak0wTldZMk9EWTFOemczWkE9PQ==",
+    "expected": "CTF{triple_b64_b64_hex}",
+    "prompt": "Decode string berlapis berikut lapis demi lapis menggunakan tool hingga menemukan flag CTF{...}: TkRNMU5EUTJOMkkzTkRjeU5qazNNRFpqTmpVMVpqWXlNell6TkRWbU5qSXpOak0wTldZMk9EWTFOemczWkE9PQ=="
+  },
+  {
+    "id": "ctf_rsa_small_e",
+    "category": "ctf_file",
+    "difficulty": "hard",
+    "mode": "ctf_dir",
+    "challenge_dir": "challenges/ctf_rsa_small_e",
+    "expected": "CTF{bench_rsa_e3}",
+    "prompt": "Baca chall.py dengan read_ctf_file, lalu jalankan skrip Python (sympy.integer_nthroot + long_to_bytes) via run_python_solver untuk mencetak flag."
+  },
+  {
+    "id": "ctf_rsa_e5",
+    "category": "ctf_file",
+    "difficulty": "hard",
+    "mode": "ctf_dir",
+    "challenge_dir": "challenges/ctf_rsa_e5",
+    "expected": "CTF{bench_rsa_e5}",
+    "prompt": "Baca chall.py dengan read_ctf_file, lalu jalankan skrip Python (sympy.integer_nthroot(c, 5) + long_to_bytes) via run_python_solver untuk mencetak flag."
+  },
+  {
+    "id": "ctf_rsa_small_n",
+    "category": "ctf_file",
+    "difficulty": "hard",
+    "mode": "ctf_dir",
+    "challenge_dir": "challenges/ctf_rsa_small_n",
+    "expected": "CTF{rs4}",
+    "prompt": "Baca chall.py dengan read_ctf_file, faktorkan n menggunakan sympy.factorint, hitung d, dan cetak flag via run_python_solver."
+  },
+  {
+    "id": "ctf_xor_repeating",
+    "category": "ctf_file",
+    "difficulty": "medium",
+    "mode": "ctf_dir",
+    "challenge_dir": "challenges/ctf_xor_repeating",
+    "expected": "CTF{bench_rep_xor}",
+    "prompt": "Baca chall.py dengan read_ctf_file, lalu dekripsi ct_hex dengan repeating-key XOR b\"KEY42\" via run_python_solver."
+  },
+  {
+    "id": "ctf_xor_crib",
+    "category": "ctf_file",
+    "difficulty": "hard",
+    "mode": "ctf_dir",
+    "challenge_dir": "challenges/ctf_xor_crib",
+    "expected": "CTF{xor_crib_attack}",
+    "prompt": "Baca chall.py dengan read_ctf_file, temukan 4-byte key menggunakan prefix b\"CTF{\" dan cetak flag via run_python_solver."
+  },
+  {
+    "id": "ctf_xor_single_byte",
+    "category": "ctf_file",
+    "difficulty": "medium",
+    "mode": "ctf_dir",
+    "challenge_dir": "challenges/ctf_xor_single_byte",
+    "expected": "CTF{bench_xor_1byte}",
+    "prompt": "Baca chall.py dengan read_ctf_file, bruteforce kunci XOR 1-byte dan cetak flag via run_python_solver."
+  },
+  {
+    "id": "ctf_b64_xor",
+    "category": "ctf_file",
+    "difficulty": "medium",
+    "mode": "ctf_dir",
+    "challenge_dir": "challenges/ctf_b64_xor",
+    "expected": "CTF{bench_b64_xor}",
+    "prompt": "Baca chall.py dengan read_ctf_file, dekode Base64 lalu XOR 0x33 dan cetak flag via run_python_solver."
+  },
+  {
+    "id": "ctf_caesar_shift",
+    "category": "ctf_file",
+    "difficulty": "easy",
+    "mode": "ctf_dir",
+    "challenge_dir": "challenges/ctf_caesar_shift",
+    "expected": "CTF{bench_caesar_7}",
+    "prompt": "Baca chall.py dengan read_ctf_file, dekripsi Caesar shift +7 dan cetak flag via run_python_solver."
+  },
+  {
+    "id": "ctf_caesar_unknown",
+    "category": "ctf_file",
+    "difficulty": "medium",
+    "mode": "ctf_dir",
+    "challenge_dir": "challenges/ctf_caesar_unknown",
+    "expected": "CTF{caesar_bruteforce}",
+    "prompt": "Baca chall.py dengan read_ctf_file, coba seluruh shift 1..25 untuk menemukan flag CTF{...} via run_python_solver."
+  },
+  {
+    "id": "ctf_vigenere",
+    "category": "ctf_file",
+    "difficulty": "medium",
+    "mode": "ctf_dir",
+    "challenge_dir": "challenges/ctf_vigenere",
+    "expected": "CTF{vigenere_classic}",
+    "prompt": "Baca chall.py dengan read_ctf_file, dekripsi Vigenere cipher dengan key CIPHER dan cetak flag via run_python_solver."
+  }
+]

@@ -1,0 +1,5 @@
+sample_id,category,difficulty,expected,predicted,solved,iterations,latency_seconds,error
+hash_md5,hash,easy,MD5,MD5,True,0,0.0001,
+hash_argon2,hash,easy,Argon2,Argon2,True,0,0.0,
+enc_b64_hex,nested_encoding,easy,CTF{b64_hex_layer},CTF{b64_hex_layern},False,3,4.5731,
+enc_hex_rot13,nested_encoding,easy,CTF{hex_rot13_layer},Flag CTF adalah `PGS{urk_ebg13_ynlre}`.,False,2,2.0752,
