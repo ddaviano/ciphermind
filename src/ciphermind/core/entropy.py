@@ -1,10 +1,3 @@
-"""Modul analisis entropi dan distribusi karakter.
-
-Shannon entropy mengukur tingkat ketidakteraturan (randomness) data dalam satuan bit per simbol:
-- Teks bahasa alami (misal Inggris/Indonesia) biasanya memiliki entropi ~3.5 - 5.0 bit/karakter.
-- Encoding seperti Hex (16 simbol) maksimal 4.0 bit/karakter; Base64 (64 simbol) maksimal 6.0 bit/karakter.
-- Data terenkripsi kuat atau terkompresi mendekati 8.0 bit/byte (untuk data biner 256 nilai).
-"""
 
 import math
 from collections import Counter
@@ -12,9 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-
 class CharacterDistribution(BaseModel):
-    """Ringkasan statistik distribusi karakter atau byte dari suatu input."""
 
     total_length: int = Field(..., description="Total jumlah karakter atau byte.")
     unique_count: int = Field(..., description="Jumlah simbol unik yang muncul.")
@@ -33,9 +24,7 @@ class CharacterDistribution(BaseModel):
         description="Rasio karakter ASCII yang dapat dibaca (kode 32-126 plus whitespace umum).",
     )
 
-
 class EntropyReport(BaseModel):
-    """Laporan lengkap analisis entropi untuk membantu klasifikasi data CTF."""
 
     shannon_entropy: float = Field(..., ge=0.0, description="Nilai Shannon entropy (bit/simbol).")
     max_possible_entropy: float = Field(
@@ -49,32 +38,15 @@ class EntropyReport(BaseModel):
     )
     distribution: CharacterDistribution
 
-
 def _to_symbols(data: str | bytes) -> list[str]:
-    """Mengubah str atau bytes menjadi daftar simbol string agar bisa diproses seragam.
-
-    Untuk bytes, setiap byte direpresentasikan sebagai hex 2-digit (misal '41' untuk 0x41)
-    agar aman dari karakter kontrol atau non-UTF8.
-    """
     if isinstance(data, bytes):
         return [f"{byte:02x}" for byte in data]
     return list(data)
 
-
 def _is_printable_byte(byte_val: int) -> bool:
-    """Mengecek apakah nilai byte termasuk ASCII yang dapat dibaca manusia."""
     return 32 <= byte_val <= 126 or byte_val in (9, 10, 13)
 
-
 def shannon_entropy(data: str | bytes) -> float:
-    """Menghitung Shannon entropy: H(X) = -sum(p_i * log2(p_i)).
-
-    Args:
-        data: String teks atau data biner (bytes).
-
-    Returns:
-        Nilai entropi dalam satuan bit per simbol. Mengembalikan 0.0 jika data kosong.
-    """
     if not data:
         return 0.0
 
@@ -89,16 +61,7 @@ def shannon_entropy(data: str | bytes) -> float:
 
     return round(entropy, 6)
 
-
 def character_distribution(data: str | bytes) -> CharacterDistribution:
-    """Menghitung frekuensi dan rasio keterbacaan karakter dari input.
-
-    Args:
-        data: String teks atau data biner (bytes).
-
-    Returns:
-        Objek CharacterDistribution berisi tabel frekuensi dan metrik dasar.
-    """
     if not data:
         return CharacterDistribution(
             total_length=0,
@@ -125,16 +88,7 @@ def character_distribution(data: str | bytes) -> CharacterDistribution:
         printable_ratio=printable_ratio,
     )
 
-
 def analyze_entropy(data: str | bytes) -> EntropyReport:
-    """Menghasilkan laporan entropi lengkap beserta klasifikasi heuristiknya.
-
-    Args:
-        data: String teks atau data biner (bytes).
-
-    Returns:
-        Objek EntropyReport yang menggabungkan nilai entropi dan distribusi karakter.
-    """
     dist = character_distribution(data)
     if dist.total_length == 0:
         return EntropyReport(

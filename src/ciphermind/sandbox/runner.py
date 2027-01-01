@@ -1,12 +1,3 @@
-"""Subprocess sandbox runner untuk mengeksekusi skrip solver Python yang dihasilkan AI.
-
-Mekanisme isolasi dan keamanan dasar yang diterapkan:
-1. Direktori sementara terpisah (tempfile.TemporaryDirectory) per eksekusi.
-2. Environment variables minimal (hanya PATH & locale) agar API key host tidak bocor.
-3. Batas waktu eksekusi (default 60 detik) dengan penghentian paksa jika timeout.
-4. Batas resource OS pada Linux (RLIMIT_CPU dan RLIMIT_FSIZE).
-5. Guard statis berbasis AST untuk memblokir import modul jaringan/sistem berbahaya.
-"""
 
 import ast
 import os
@@ -43,9 +34,7 @@ _BLOCKED_OS_ATTRS: frozenset[str] = frozenset(
     {"system", "popen", "spawnl", "spawnlp", "execv", "execl", "fork", "kill"}
 )
 
-
 class SandboxResult(BaseModel):
-    """Hasil eksekusi satu skrip Python di dalam sandbox."""
 
     success: bool = Field(..., description="True jika exit_code == 0 dan tidak timeout/diblokir.")
     exit_code: int = Field(..., description="Exit code proses Python (-1 jika timeout/diblokir).")
@@ -60,12 +49,7 @@ class SandboxResult(BaseModel):
         default=None, description="Pola CTF{...} yang ditemukan di stdout jika ada."
     )
 
-
 def _check_static_safety(code: str) -> str | None:
-    """Memeriksa AST skrip Python untuk mendeteksi import atau panggilan sistem berbahaya.
-
-    Mengembalikan pesan alasan jika diblokir, atau None jika aman dijalankan.
-    """
     try:
         tree = ast.parse(code)
     except SyntaxError:
@@ -90,16 +74,12 @@ def _check_static_safety(code: str) -> str | None:
                 return f"Pemanggilan 'os.{node.attr}' diblokir oleh kebijakan sandbox."
     return None
 
-
 def _truncate(text: str, limit: int) -> str:
-    """Memotong output yang terlalu panjang agar tidak memenuhi context window LLM."""
     if len(text) <= limit:
         return text
     return text[:limit] + f"\n... [terpotong, total {len(text)} karakter]"
 
-
 def _apply_resource_limits(cpu_seconds: int) -> None:
-    """Menerapkan batas CPU dan ukuran file output pada child process (Linux/POSIX)."""
     try:
         import resource
 
@@ -109,9 +89,7 @@ def _apply_resource_limits(cpu_seconds: int) -> None:
     except Exception:
         pass
 
-
 class SandboxRunner:
-    """Menjalankan skrip Python solver di subprocess terisolasi dengan batas waktu."""
 
     def __init__(
         self,
@@ -126,13 +104,6 @@ class SandboxRunner:
         self.python_executable = python_executable or sys.executable
 
     def run(self, code: str, read_only_dir: str | Path | None = None) -> SandboxResult:
-        """Menulis kode ke file sementara dan mengeksekusinya di subprocess terisolasi.
-
-        Args:
-            code: Kode sumber Python yang akan dijalankan.
-            read_only_dir: Direktori challenge opsional; file di dalamnya disalin ke
-                direktori sementara agar skrip dapat membacanya tanpa memodifikasi file asli.
-        """
         start = time.perf_counter()
 
         if self.enforce_safety_guard:

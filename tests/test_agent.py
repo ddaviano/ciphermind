@@ -1,4 +1,3 @@
-"""Unit tests untuk Multi-Provider LLM, ToolRegistry, dan AgentOrchestrator."""
 
 import json
 
@@ -13,9 +12,7 @@ from ciphermind.providers.base import LLMProvider, LLMResponse, Message, ToolCal
 from ciphermind.providers.ollama import OllamaProvider
 from ciphermind.providers.openai_api import OpenAIAPIProvider
 
-
 def test_load_settings_default_yaml() -> None:
-    """Memastikan config/settings.yaml memuat qwen2.5-coder:7b sebagai default Ollama."""
     settings = load_settings("config/settings.yaml")
     assert settings.active_provider == "ollama"
     assert settings.providers.ollama.model == "qwen2.5-coder:7b"
@@ -36,9 +33,7 @@ def test_load_settings_default_yaml() -> None:
     cloud_provider = create_provider(settings)
     assert isinstance(cloud_provider, OpenAIAPIProvider)
 
-
 def test_ollama_provider_chat_and_tool_calls() -> None:
-    """OllamaProvider harus memformat request dan memparsing tool_calls dengan benar."""
 
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.path == "/api/chat"
@@ -72,7 +67,6 @@ def test_ollama_provider_chat_and_tool_calls() -> None:
     assert resp.tool_calls[0].name == "decode_base64"
     assert resp.tool_calls[0].arguments == {"text": "Q1RGe3Rlc3R9"}
 
-
 @pytest.mark.parametrize(
     "content",
     [
@@ -87,7 +81,6 @@ def test_ollama_provider_chat_and_tool_calls() -> None:
     ],
 )
 def test_ollama_provider_parses_json_tool_call_from_content(content: str) -> None:
-    """JSON tool call biasa maupun berpagar harus jadi ToolCall resmi jika tool tersedia."""
     client = httpx.Client(
         transport=httpx.MockTransport(
             lambda request: httpx.Response(
@@ -117,9 +110,7 @@ def test_ollama_provider_parses_json_tool_call_from_content(content: str) -> Non
     assert response.tool_calls[0].name == "decode_hex"
     assert response.tool_calls[0].arguments == {"text": "435446"}
 
-
 def test_ollama_provider_retries_without_native_tools_and_parses_json_call() -> None:
-    """Model yang menolak native tools harus beralih ke protokol JSON satu kali."""
     requests = 0
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -176,9 +167,7 @@ def test_ollama_provider_retries_without_native_tools_and_parses_json_call() -> 
     assert response.tool_calls[0].name == "decode_hex"
     assert response.tool_calls[0].arguments == {"text": "435446"}
 
-
 def test_ollama_provider_keeps_unregistered_json_tool_call_as_content() -> None:
-    """JSON yang menyebut nama tool yang tidak dikirim tidak boleh dieksekusi."""
     content = '{"name":"run_shell","arguments":{"command":"whoami"}}'
     client = httpx.Client(
         transport=httpx.MockTransport(
@@ -204,9 +193,7 @@ def test_ollama_provider_keeps_unregistered_json_tool_call_as_content() -> None:
     assert response.content == content
     assert response.tool_calls == []
 
-
 def test_openai_api_provider_chat_and_tool_calls() -> None:
-    """OpenAIAPIProvider harus mengirim header Bearer dan memparsing tool_calls."""
 
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.path == "/openai/v1/chat/completions"
@@ -249,9 +236,7 @@ def test_openai_api_provider_chat_and_tool_calls() -> None:
     assert resp.tool_calls[0].name == "decode_hex"
     assert resp.tool_calls[0].arguments == {"text": "435446"}
 
-
 def test_tool_registry_execution_and_errors() -> None:
-    """ToolRegistry harus menjalankan tool core/ dan menangani input invalid dengan aman."""
     registry = build_default_registry()
     assert "decode_base64" in registry.list_names()
     assert "detect_pattern" in registry.list_names()
@@ -285,9 +270,7 @@ def test_tool_registry_execution_and_errors() -> None:
     bad_hex = json.loads(registry.execute("decode_hex", {"text": "ZZZZ"}))
     assert bad_hex["ok"] is False
 
-
 class _ScriptedProvider(LLMProvider):
-    """Mock provider yang mengembalikan urutan respons sesuai skenario uji."""
 
     def __init__(self, responses: list[LLMResponse]) -> None:
         self._responses = list(responses)
@@ -298,9 +281,7 @@ class _ScriptedProvider(LLMProvider):
         self.calls += 1
         return resp
 
-
 def test_orchestrator_multilayer_decoding_loop() -> None:
-    """Menguji loop ReAct memecahkan 3 lapis encoding: Base64 -> Hex -> ROT13."""
     flag = "CTF{layered_crypto_done}"
     layer1_rot13 = rot13(flag)
     layer2_hex = encode_hex(layer1_rot13)
@@ -335,9 +316,7 @@ def test_orchestrator_multilayer_decoding_loop() -> None:
     assert result.extracted_flag == flag
     assert len(result.steps) == 4
 
-
 def test_orchestrator_uses_clean_summary_for_flag_from_tool_output() -> None:
-    """Flag yang ditemukan tool harus menggantikan monolog akhir model."""
     flag = "CTF{tool_verified}"
     mock_provider = _ScriptedProvider(
         [
@@ -359,9 +338,7 @@ def test_orchestrator_uses_clean_summary_for_flag_from_tool_output() -> None:
     assert result.extracted_flag == flag
     assert result.final_answer == f"Verified flag found: {flag}"
 
-
 def test_orchestrator_nudges_fake_tool_response_tags_before_official_tool_call() -> None:
-    """Tag tool_response dalam teks tidak boleh menjadi jawaban atau flag tervalidasi."""
     mock_provider = _ScriptedProvider(
         [
             LLMResponse(content="<tool_response>CTF{forged}</tool_response>"),
@@ -381,9 +358,7 @@ def test_orchestrator_nudges_fake_tool_response_tags_before_official_tool_call()
     assert result.steps[0].thought == "[auto-nudge: fake tool_response tags]"
     assert result.steps[1].tool_calls[0]["name"] == "rot13"
 
-
 def test_orchestrator_caps_fake_tool_response_nudges_at_two() -> None:
-    """Pelanggaran berulang hanya memicu dua nudge dan tidak mengesahkan flag palsu."""
     fake_reply = "<tool_response>CTF{forged}</tool_response>"
     mock_provider = _ScriptedProvider(
         [LLMResponse(content=fake_reply) for _ in range(3)]
@@ -399,9 +374,7 @@ def test_orchestrator_caps_fake_tool_response_nudges_at_two() -> None:
     assert result.extracted_flag is None
     assert result.status == "unsolved"
 
-
 def test_orchestrator_max_iterations_limit() -> None:
-    """Jika model terus memanggil tool melebihi max_iterations, agent harus berhenti aman."""
     infinite_tool_resp = LLMResponse(
         tool_calls=[ToolCall(id="loop", name="rot13", arguments={"text": "abc"})]
     )
@@ -413,7 +386,6 @@ def test_orchestrator_max_iterations_limit() -> None:
     assert result.success is False
     assert result.iterations == 2
     assert result.status == "max_iterations"
-
 
 @pytest.mark.parametrize(
     "flag",
@@ -430,7 +402,6 @@ def test_orchestrator_max_iterations_limit() -> None:
     ],
 )
 def test_orchestrator_extracts_multi_competition_flag_formats(flag: str) -> None:
-    """Ekstraksi flag hanya menerima prefix kompetisi resmi tanpa membedakan kapitalisasi."""
     mock_provider = _ScriptedProvider([LLMResponse(content=f"Flag akhir tantangan: {flag}")])
     result = AgentOrchestrator(provider=mock_provider, max_iterations=3).run("Solve this")
 
@@ -438,9 +409,7 @@ def test_orchestrator_extracts_multi_competition_flag_formats(flag: str) -> None
     assert result.extracted_flag == flag
     assert result.status == "solved"
 
-
 def test_orchestrator_treats_unknown_prefix_as_ciphertext_and_does_not_double_wrap_flag() -> None:
-    """Prefix non-resmi memicu bruteforce Caesar; flag resmi akhir ditampilkan apa adanya."""
     fake_flag = "hjhkltf{gur_synt}"
     official_flag = "DUCTF{the_flag}"
 
@@ -477,9 +446,7 @@ def test_orchestrator_treats_unknown_prefix_as_ciphertext_and_does_not_double_wr
     assert result.steps[0].thought == "[auto-nudge: non-standard flag prefix]"
     assert result.steps[1].tool_calls[0]["name"] == "bruteforce_caesar"
 
-
 def test_orchestrator_flag_extraction_ignores_placeholders() -> None:
-    """Placeholder literal seperti CTF{...} tidak boleh dianggap flag valid."""
     mock_provider = _ScriptedProvider(
         [
             LLMResponse(content="Format flag: CTF{...}; jawab sesuai format."),
@@ -492,9 +459,7 @@ def test_orchestrator_flag_extraction_ignores_placeholders() -> None:
     assert result.extracted_flag is None
     assert result.status == "unsolved"
 
-
 def test_orchestrator_stops_immediately_on_safety_refusal() -> None:
-    """Refusal ('I'm sorry'/'I cannot assist') harus menghentikan loop pada iterasi pertama."""
     refusal_text = "I'm sorry, but I cannot assist with that request."
     mock_provider = _ScriptedProvider(
         [LLMResponse(content=refusal_text), LLMResponse(content="never reached")]
@@ -507,9 +472,7 @@ def test_orchestrator_stops_immediately_on_safety_refusal() -> None:
     assert result.final_answer == refusal_text
     assert mock_provider.calls == 1
 
-
 def test_orchestrator_nudges_code_blocks_toward_run_python_solver() -> None:
-    """Blok kode markdown tanpa tool call harus didorong (maks 2x) mengeksekusi lewat sandbox."""
     code_reply = "Berikut solusinya:\n```python\nprint(2 + 2)\n```"
     mock_provider = _ScriptedProvider(
         [
@@ -542,9 +505,7 @@ def test_orchestrator_nudges_code_blocks_toward_run_python_solver() -> None:
     assert any("running solver in sandbox" in msg for msg in status_messages)
     assert any("final answer ready" in msg for msg in status_messages)
 
-
 def test_orchestrator_stops_after_one_code_block_warning() -> None:
-    """Blok kode kedua setelah satu peringatan harus menghentikan agent segera."""
     code_reply = "```python\nprint(2 + 2)\n```"
     mock_provider = _ScriptedProvider(
         [

@@ -1,4 +1,3 @@
-"""Orchestrator ReAct / Tool-Calling Loop untuk memecahkan encoding berlapis dan analisis CTF."""
 
 import json
 import re
@@ -30,18 +29,14 @@ _CODE_BLOCK_RE = re.compile(r"```[A-Za-z0-9_+\-.]*[^\S\n]*\r?\n?(.*?)```", re.DO
 
 AgentStatus = Literal["solved", "unsolved", "refused", "max_iterations"]
 
-
 class AgentStep(BaseModel):
-    """Catatan satu iterasi dalam loop ReAct/tool-calling."""
 
     iteration: int
     thought: str = ""
     tool_calls: list[dict[str, Any]] = Field(default_factory=list)
     tool_results: list[dict[str, Any]] = Field(default_factory=list)
 
-
 class AgentResult(BaseModel):
-    """Hasil akhir eksekusi AgentOrchestrator (termasuk metrik untuk eksperimen jurnal)."""
 
     success: bool
     final_answer: str
@@ -51,13 +46,7 @@ class AgentResult(BaseModel):
     status: AgentStatus = "unsolved"
     steps: list[AgentStep] = Field(default_factory=list)
 
-
 def _extract_flag(text: str) -> str | None:
-    """Mencari flag dengan prefix kompetisi resmi dari teks.
-
-    Placeholder literal seperti ``CTF{...}`` atau ``FLAG{...}`` diabaikan agar tidak
-    dianggap sebagai flag valid.
-    """
     for match in _CTF_FLAG_RE.finditer(text):
         candidate = match.group(0)
         prefix = match.group(1).casefold()
@@ -68,17 +57,13 @@ def _extract_flag(text: str) -> str | None:
             return candidate
     return None
 
-
 def _find_unofficial_flag(text: str) -> str | None:
-    """Mencari flag-like string yang harus dianalisis, bukan dianggap flag valid."""
     for match in _CTF_FLAG_RE.finditer(text):
         if match.group(1).casefold() not in _OFFICIAL_FLAG_PREFIXES and match.group(2) != "...":
             return match.group(0)
     return None
 
-
 def _try_parse_inline_tool_call(content: str, available_tools: set[str]) -> list[ToolCall]:
-    """Fallback parser jika model lokal menulis satu atau lebih JSON tool call di dalam content."""
     decoder = json.JSONDecoder()
     calls: list[ToolCall] = []
     idx = 0
@@ -103,9 +88,7 @@ def _try_parse_inline_tool_call(content: str, available_tools: set[str]) -> list
 
     return calls
 
-
 class AgentOrchestrator:
-    """Mengatur siklus berpikir -> panggil tool -> observasi hasil hingga tugas selesai."""
 
     def __init__(
         self,
@@ -124,7 +107,6 @@ class AgentOrchestrator:
         self.status_callback = status_callback
 
     def _notify(self, message: str, callback: Callable[[str], None] | None) -> None:
-        """Meneruskan status progres saat ini ke callback (misalnya spinner CLI)."""
         if callback is not None:
             try:
                 callback(message)
@@ -136,7 +118,6 @@ class AgentOrchestrator:
         task: str,
         status_callback: Callable[[str], None] | None = None,
     ) -> AgentResult:
-        """Menjalankan loop ReAct/tool-calling untuk menyelesaikan input tantangan."""
         start_time = time.perf_counter()
         callback = status_callback or self.status_callback
         messages: list[Message] = [

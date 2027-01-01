@@ -1,4 +1,3 @@
-"""Implementasi provider untuk server Ollama lokal (/api/chat)."""
 
 import json
 import re
@@ -8,9 +7,7 @@ import httpx
 
 from ciphermind.providers.base import LLMProvider, LLMResponse, Message, ToolCall
 
-
 class OllamaProvider(LLMProvider):
-    """Menghubungkan CipherMind ke model lokal yang berjalan di Ollama."""
 
     def __init__(
         self,
@@ -25,7 +22,6 @@ class OllamaProvider(LLMProvider):
         self._client = client
 
     def _to_ollama_messages(self, messages: list[Message]) -> list[dict[str, Any]]:
-        """Mengonversi daftar Message internal ke format JSON /api/chat milik Ollama."""
         converted: list[dict[str, Any]] = []
         for msg in messages:
             payload: dict[str, Any] = {
@@ -49,7 +45,6 @@ class OllamaProvider(LLMProvider):
         return converted
 
     def _parse_tool_calls(self, raw_calls: list[dict[str, Any]]) -> list[ToolCall]:
-        """Menormalisasi daftar tool_calls dari respons Ollama menjadi objek ToolCall."""
         parsed: list[ToolCall] = []
         for idx, item in enumerate(raw_calls):
             func = item.get("function", {})
@@ -76,7 +71,6 @@ class OllamaProvider(LLMProvider):
         content: str,
         tools: list[dict[str, Any]] | None,
     ) -> ToolCall | None:
-        """Mengonversi JSON tool call tunggal di content jika namanya terdaftar."""
         if not tools:
             return None
 
@@ -117,7 +111,6 @@ class OllamaProvider(LLMProvider):
         messages: list[dict[str, Any]],
         tools: list[dict[str, Any]],
     ) -> list[dict[str, Any]]:
-        """Tambahkan protokol JSON tool-call untuk model tanpa native tool calling."""
         tool_specs = []
         for tool in tools:
             function = tool.get("function")
@@ -165,7 +158,6 @@ class OllamaProvider(LLMProvider):
         return response
 
     def is_available(self) -> bool:
-        """Mengecek apakah server Ollama lokal sedang aktif dan dapat dijangkau."""
         try:
             if self._client is not None:
                 resp = self._client.get(f"{self.base_url}/api/tags", timeout=5.0)
@@ -182,7 +174,6 @@ class OllamaProvider(LLMProvider):
         tools: list[dict[str, Any]] | None = None,
         temperature: float = 0.1,
     ) -> LLMResponse:
-        """Mengirim permintaan chat (non-streaming) ke Ollama /api/chat."""
         body: dict[str, Any] = {
             "model": self.model,
             "messages": self._to_ollama_messages(messages),

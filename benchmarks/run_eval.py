@@ -1,12 +1,3 @@
-"""Skrip evaluasi kuantitatif untuk eksperimen jurnal CipherMind Agent.
-
-Menguji 10 sampel sintetis pada `benchmarks/dataset.json` (hash, nested encoding,
-XOR, dan file CTF), lalu mencatat:
-- Solve Rate (%)
-- Jumlah iterasi ReAct agent
-- Latensi eksekusi (detik)
-ke dalam file CSV (`benchmarks/results.csv` secara default).
-"""
 
 import argparse
 import csv
@@ -26,14 +17,12 @@ from ciphermind.providers.base import LLMProvider
 
 BENCHMARKS_DIR = Path(__file__).resolve().parent
 
-
 def _evaluate_sample(
     sample: dict[str, Any],
     provider: LLMProvider,
     max_iterations: int,
     temperature: float,
 ) -> dict[str, Any]:
-    """Menjalankan evaluasi satu sampel uji dan mengembalikan metrik baris CSV."""
     sample_id = sample["id"]
     category = sample["category"]
     difficulty = sample["difficulty"]
@@ -87,7 +76,6 @@ def _evaluate_sample(
         "error": error_msg,
     }
 
-
 def run_evaluation(
     dataset_path: Path = BENCHMARKS_DIR / "dataset.json",
     output_csv: Path = BENCHMARKS_DIR / "results.csv",
@@ -97,7 +85,6 @@ def run_evaluation(
     limit: int | None = None,
     provider_instance: LLMProvider | None = None,
 ) -> list[dict[str, Any]]:
-    """Menjalankan seluruh benchmark dataset, menyimpan ke CSV, dan mengembalikan hasilnya."""
     samples: list[dict[str, Any]] = json.loads(dataset_path.read_text(encoding="utf-8"))
     if limit is not None:
         samples = samples[:limit]
@@ -142,9 +129,7 @@ def run_evaluation(
 
     return rows
 
-
 def print_summary(rows: list[dict[str, Any]], output_csv: Path) -> None:
-    """Menampilkan ringkasan Solve Rate (%), rata-rata iterasi, dan latensi ke terminal."""
     console = Console()
     table = Table(title="CipherMind Benchmark Evaluation Results")
     table.add_column("Sample ID", style="cyan")
@@ -178,7 +163,6 @@ def print_summary(rows: list[dict[str, Any]], output_csv: Path) -> None:
     )
     console.print(f"[dim]Hasil CSV disimpan ke: {output_csv}[/dim]")
 
-
 def main() -> None:
     parser = argparse.ArgumentParser(description="Jalankan benchmark evaluasi CipherMind Agent.")
     parser.add_argument("--config", type=Path, default=BENCHMARKS_DIR.parent / "config" / "settings.yaml")
@@ -196,7 +180,6 @@ def main() -> None:
         limit=args.limit,
     )
     print_summary(rows, args.output)
-
 
 if __name__ == "__main__":
     main()

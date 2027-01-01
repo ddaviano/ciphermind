@@ -1,10 +1,3 @@
-"""Registrasi fungsi deterministik core/ sebagai AI-callable tools.
-
-Setiap tool dibungkus agar:
-1. Memiliki JSON Schema standar (kompatibel dengan Ollama & OpenAI function calling).
-2. Mengembalikan string JSON terstruktur ({"ok": true, "result": ...} atau {"ok": false, "error": ...})
-   sehingga LLM tidak crash saat mencoba decoding yang salah, melainkan belajar dari error.
-"""
 
 import json
 from collections.abc import Callable
@@ -28,9 +21,7 @@ from ciphermind.core.entropy import analyze_entropy
 from ciphermind.core.hasher import lookup_hash_wordlist
 from ciphermind.sandbox.runner import SandboxRunner
 
-
 def _format_bytes_result(raw: bytes) -> dict[str, Any]:
-    """Mengubah hasil bytes menjadi ringkasan teks & hex yang aman dibaca LLM."""
     text = raw.decode("utf-8", errors="replace")
     return {
         "text": text,
@@ -38,104 +29,72 @@ def _format_bytes_result(raw: bytes) -> dict[str, Any]:
         "length": len(raw),
     }
 
-
 def _parse_input_bytes(text: str, input_format: str) -> bytes:
-    """Mengonversi input string menjadi bytes sesuai format ('utf8' atau 'hex')."""
     if input_format == "hex":
         return decode_hex(text)
     return text.encode("utf-8")
 
-
 def tool_analyze_entropy(data: str) -> dict[str, Any]:
-    """Menghitung Shannon entropy dan statistik karakter dari string."""
     report = analyze_entropy(data)
     return report.model_dump()
 
-
 def tool_analyze_ioc_and_substitution(text: str) -> dict[str, Any]:
-    """Analisis IoC dan frekuensi huruf untuk teks substitusi klasik."""
     return analyze_ioc_and_substitution(text)
 
-
 def tool_detect_pattern(text: str) -> dict[str, Any]:
-    """Mendeteksi hash, Base32, Binary, Decimal ASCII, dan encoding umum lainnya."""
     results = detect_all(text)
     return {"candidates": [item.model_dump() for item in results]}
 
-
 def tool_decode_base64(text: str, urlsafe: bool = False) -> dict[str, Any]:
-    """Mendekode string Base64 (standard atau URL-safe) menjadi teks."""
     raw = decode_base64(text, urlsafe=urlsafe)
     return _format_bytes_result(raw)
 
-
 def tool_decode_hex(text: str) -> dict[str, Any]:
-    """Mendekode string hexadecimal menjadi teks."""
     raw = decode_hex(text)
     return _format_bytes_result(raw)
 
-
 def tool_rot13(text: str) -> dict[str, Any]:
-    """Menerapkan transformasi ROT13 (encode/decode Caesar shift 13) pada teks."""
     return {"text": rot13(text)}
 
-
 def tool_peel_encoding_layers(text: str, max_layers: int = 25) -> dict[str, Any]:
-    """Mengupas encoding umum, numerik, Base85, dan pembungkus b'...' tanpa LLM."""
     return peel_encoding_layers(text, max_layers=max_layers)
 
-
 def tool_try_auto_solve_math(text: str) -> dict[str, Any]:
-    """Mencoba pemecahan RSA lemah dan Diffie-Hellman XOR dengan batas sumber daya."""
     solution = try_auto_solve_math(text)
     return {"solved": solution is not None, "solution": solution}
 
-
 def tool_xor_single_byte(text: str, key: int, input_format: str = "utf8") -> dict[str, Any]:
-    """Melakukan operasi XOR 1-byte (kunci 0-255) pada teks atau hex."""
     raw = _parse_input_bytes(text, input_format)
     decoded = xor_single_byte(raw, key)
     return _format_bytes_result(decoded)
 
-
 def tool_xor_repeating_key(text: str, key: str, input_format: str = "utf8") -> dict[str, Any]:
-    """Melakukan operasi XOR menggunakan kunci string berulang pada teks atau hex."""
     raw = _parse_input_bytes(text, input_format)
     decoded = xor_repeating_key(raw, key.encode("utf-8"))
     return _format_bytes_result(decoded)
 
-
 def tool_bruteforce_xor_single_byte(
     text: str, input_format: str = "hex", top_n: int = 3
 ) -> dict[str, Any]:
-    """Mencoba seluruh 256 kunci XOR single-byte dan mengembalikan kandidat teks terbaik."""
     raw = _parse_input_bytes(text, input_format)
     candidates = bruteforce_xor_single_byte(raw, top_n=top_n)
     return {"candidates": [c.model_dump() for c in candidates]}
 
-
 def tool_bruteforce_caesar(text: str, top_n: int = 5) -> dict[str, Any]:
-    """Menguji 26 pergeseran Caesar/ROT13 dengan skor Chi-Squared huruf bahasa Inggris."""
     candidates = bruteforce_caesar(text, top_n=top_n)
     return {"candidates": [c.model_dump() for c in candidates]}
 
-
 def tool_break_vigenere(ciphertext: str, max_key_length: int = 12) -> dict[str, Any]:
-    """Memecahkan Vigenere cipher menggunakan estimasi panjang kunci IoC dan frekuensi huruf."""
     result = break_vigenere(ciphertext, max_key_length=max_key_length)
     return result.model_dump()
 
-
 def tool_lookup_hash_wordlist(hash_str: str) -> dict[str, Any]:
-    """Mencocokkan hash MD5, SHA-1, atau SHA-256 terhadap wordlist CTF lokal."""
     result = lookup_hash_wordlist(hash_str)
     if result is None:
         return {"found": False, "hash_value": hash_str.strip().lower()}
     return {"found": True, **result.model_dump()}
 
-
 class ToolRegistry:
-    """Menyimpan definisi schema JSON dan fungsi eksekutor untuk seluruh tool AI."""
 
     def __init__(self) -> None:
         self._schemas: dict[str, dict[str, Any]] = {}
@@ -148,7 +107,6 @@ class ToolRegistry:
         parameters: dict[str, Any],
         handler: Callable[..., dict[str, Any]],
     ) -> None:
-        """Mendaftarkan satu tool baru ke dalam registry."""
         self._schemas[name] = {
             "type": "function",
             "function": {
@@ -160,15 +118,12 @@ class ToolRegistry:
         self._handlers[name] = handler
 
     def get_schemas(self) -> list[dict[str, Any]]:
-        """Mengembalikan daftar JSON Schema seluruh tool untuk dikirim ke LLM."""
         return list(self._schemas.values())
 
     def list_names(self) -> list[str]:
-        """Mengembalikan daftar nama tool yang terdaftar."""
         return list(self._handlers.keys())
 
     def execute(self, name: str, arguments: dict[str, Any]) -> str:
-        """Menjalankan tool berdasarkan nama dan mengembalikan hasil dalam format JSON string."""
         handler = self._handlers.get(name)
         if handler is None:
             return json.dumps({"ok": False, "error": f"Tool '{name}' tidak ditemukan."})
@@ -179,12 +134,10 @@ class ToolRegistry:
         except Exception as exc:
             return json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False)
 
-
 def build_default_registry(
     workspace_dir: str | Path | None = None,
     sandbox_timeout: int = 60,
 ) -> ToolRegistry:
-    """Membangun ToolRegistry standar berisi tools deterministik core/ serta tools CTF sandbox."""
     registry = ToolRegistry()
     base_dir = Path(workspace_dir or Path.cwd()).resolve()
     sandbox = SandboxRunner(timeout_seconds=sandbox_timeout)
@@ -427,23 +380,19 @@ def build_default_registry(
         handler=tool_lookup_hash_wordlist,
     )
 
-
     def _safe_resolve_file(filename: str) -> Path:
-        """Memastikan path berada di dalam base_dir untuk mencegah path traversal."""
         target = (base_dir / filename).resolve()
         if not target.is_relative_to(base_dir):
             raise ValueError(f"Akses ditolak: '{filename}' berada di luar direktori challenge.")
         return target
 
     def tool_list_ctf_files() -> dict[str, Any]:
-        """Menampilkan daftar file di direktori challenge saat ini."""
         if not base_dir.is_dir():
             return {"files": []}
         files = sorted(p.name for p in base_dir.iterdir() if p.is_file())
         return {"directory": str(base_dir), "files": files}
 
     def tool_read_ctf_file(filename: str, max_chars: int = 8000) -> dict[str, Any]:
-        """Membaca isi file tantangan CTF (misal chall.py atau output.txt)."""
         target = _safe_resolve_file(filename)
         if not target.is_file():
             raise FileNotFoundError(f"File '{filename}' tidak ditemukan di {base_dir}.")
@@ -456,7 +405,6 @@ def build_default_registry(
         }
 
     def tool_run_python_solver(code: str) -> dict[str, Any]:
-        """Menjalankan skrip Python solver di sandbox terisolasi (timeout 10 detik)."""
         result = sandbox.run(code, read_only_dir=base_dir)
         return result.model_dump()
 

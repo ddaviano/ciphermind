@@ -1,4 +1,3 @@
-"""Implementasi provider untuk API OpenAI-compatible (Groq, OpenRouter, OpenAI, dll)."""
 
 import json
 from typing import Any
@@ -7,9 +6,7 @@ import httpx
 
 from ciphermind.providers.base import LLMProvider, LLMResponse, Message, ToolCall
 
-
 class OpenAIAPIProvider(LLMProvider):
-    """Menghubungkan CipherMind ke endpoint /chat/completions standar OpenAI."""
 
     def __init__(
         self,
@@ -26,7 +23,6 @@ class OpenAIAPIProvider(LLMProvider):
         self._client = client
 
     def _to_openai_messages(self, messages: list[Message]) -> list[dict[str, Any]]:
-        """Mengonversi daftar Message internal ke format OpenAI /chat/completions."""
         converted: list[dict[str, Any]] = []
         for msg in messages:
             payload: dict[str, Any] = {
@@ -51,7 +47,6 @@ class OpenAIAPIProvider(LLMProvider):
         return converted
 
     def _parse_tool_calls(self, raw_calls: list[dict[str, Any]]) -> list[ToolCall]:
-        """Memparsing daftar tool_calls dari respons OpenAI menjadi objek ToolCall."""
         parsed: list[ToolCall] = []
         for idx, item in enumerate(raw_calls):
             func = item.get("function", {})
@@ -79,7 +74,6 @@ class OpenAIAPIProvider(LLMProvider):
         tools: list[dict[str, Any]] | None = None,
         temperature: float = 0.1,
     ) -> LLMResponse:
-        """Mengirim permintaan chat completions ke API OpenAI-compatible."""
         headers: dict[str, str] = {"Content-Type": "application/json"}
         if self.api_key:
             headers["Authorization"] = f"Bearer {self.api_key}"

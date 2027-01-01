@@ -1,10 +1,3 @@
-"""Modul deteksi pola hash dan encoding secara deterministik.
-
-Deteksi dilakukan dengan menggabungkan tiga sinyal utama:
-1. Panjang string dan format struktural (regex prefix/separator).
-2. Charset (himpunan karakter yang digunakan, misal hex vs base64).
-3. Shannon entropy & validasi decode (misal mencoba decode Base64/JSON pada JWT).
-"""
 
 import base64
 import binascii
@@ -36,9 +29,7 @@ _HEX_HASH_LENGTHS: dict[int, str] = {
     64: "SHA-256",
 }
 
-
 class DetectionResult(BaseModel):
-    """Hasil deteksi kandidat tipe data (hash atau encoding)."""
 
     kind: Literal["hash", "encoding"] = Field(..., description="Kategori temuan: hash atau encoding.")
     name: str = Field(..., description="Nama algoritma hash atau skema encoding.")
@@ -46,9 +37,7 @@ class DetectionResult(BaseModel):
     entropy: float = Field(..., ge=0.0, description="Shannon entropy dari string input.")
     reason: str = Field(..., description="Penjelasan singkat mengapa pola ini cocok.")
 
-
 def _decode_jwt_part(segment: str) -> dict | None:
-    """Mencoba mendekode satu segmen JWT (Base64url tanpa padding) menjadi JSON dict."""
     padded = segment + "=" * (-len(segment) % 4)
     try:
         raw = base64.urlsafe_b64decode(padded.encode("ascii"))
@@ -57,18 +46,7 @@ def _decode_jwt_part(segment: str) -> dict | None:
     except Exception:
         return None
 
-
 def detect_hash(text: str) -> list[DetectionResult]:
-    """Mendeteksi apakah string cocok dengan pola hash populer.
-
-    Mendukung: MD5, SHA-1, SHA-256, Bcrypt, dan Argon2.
-
-    Args:
-        text: String kandidat hash (spasi awal/akhir akan diabaikan).
-
-    Returns:
-        Daftar DetectionResult yang terurut dari confidence tertinggi.
-    """
     cleaned = text.strip()
     if not cleaned:
         return []
@@ -122,18 +100,7 @@ def detect_hash(text: str) -> list[DetectionResult]:
 
     return sorted(results, key=lambda item: item.confidence, reverse=True)
 
-
 def detect_encoding(text: str) -> list[DetectionResult]:
-    """Mendeteksi apakah string cocok dengan pola encoding umum.
-
-    Mendukung: JWT, URL encoding, Hex, Base64/Base32, Binary, dan Decimal ASCII.
-
-    Args:
-        text: String kandidat encoded data.
-
-    Returns:
-        Daftar DetectionResult yang terurut dari confidence tertinggi.
-    """
     cleaned = text.strip()
     if not cleaned:
         return []
@@ -282,9 +249,7 @@ def detect_encoding(text: str) -> list[DetectionResult]:
 
     return sorted(results, key=lambda item: item.confidence, reverse=True)
 
-
 def detect_all(text: str) -> list[DetectionResult]:
-    """Menjalankan deteksi hash, encoding, dan pola cipher klasik sekaligus."""
     combined = detect_hash(text) + detect_encoding(text)
     flag_match = _BRACED_FLAG_RE.fullmatch(text.strip())
     if flag_match and flag_match.group(1).casefold() not in _STANDARD_FLAG_PREFIXES:

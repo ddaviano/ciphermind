@@ -1,13 +1,3 @@
-"""Deterministic Core Engine untuk CipherMind.
-
-Modul ini berisi fungsi-fungsi murni (tanpa AI/LLM) yang hasilnya selalu
-konsisten dan dapat diuji secara matematis:
-- entropy: menghitung Shannon entropy dan distribusi karakter.
-- detector: mengenali pola hash dan encoding.
-- codec: encode/decode, operasi XOR deterministik, dan auto-peel encoding berlapis.
-- classical: pemecahan Caesar (Chi-Squared) dan Vigenere (Index of Coincidence).
-- hasher: lookup offline hash MD5/SHA-1/SHA-256 terhadap wordlist lokal.
-"""
 
 from ciphermind.core.advanced_crypto import analyze_ioc_and_substitution
 from ciphermind.core.classical import (

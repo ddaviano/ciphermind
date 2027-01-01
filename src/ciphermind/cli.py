@@ -1,9 +1,3 @@
-"""CipherMind's monochrome command-line interface.
-
-Provides two primary commands:
-- `scan`: Fast deterministic analysis of entropy, hashes, and encodings without an LLM.
-- `solve`: A ReAct agent with constrained solver execution for CTF challenges.
-"""
 
 import csv
 import platform
@@ -43,9 +37,7 @@ console = Console(highlight=False)
 
 _DIVIDER = "─" * 64
 
-
 def _get_hardware_telemetry() -> tuple[str, str]:
-    """Read CPU and GPU telemetry without external Python dependencies."""
     cpu_model = ""
     try:
         for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
@@ -82,11 +74,8 @@ def _get_hardware_telemetry() -> tuple[str, str]:
             gpu_entries.append(f"{name} (VRAM {used}/{total} MB)")
     return cpu_model, " | ".join(gpu_entries) if gpu_entries else "CPU Only"
 
-
 def _print_banner() -> tuple[str, str]:
-    """Return hardware metadata without printing a duplicate banner."""
     return _get_hardware_telemetry()
-
 
 def _print_header(section_title: str) -> None:
     console.print(f"[dim white]{_DIVIDER}[/dim white]")
@@ -105,7 +94,6 @@ def scan(
         typer.Argument(help="Ciphertext/hash string or path to a text file to scan."),
     ],
 ) -> None:
-    """Scan entropy and hash/encoding patterns deterministically, without an LLM."""
 
     target_path = Path(target)
     if target_path.is_file():
@@ -167,7 +155,6 @@ def scan(
             final_text = final_text[:200] + "..."
         console.print(f"[dim white]Final Text     :[/dim white] [white]{final_text}[/white]")
 
-
 @app.command()
 def solve(
     target: Annotated[
@@ -203,7 +190,6 @@ def solve(
         typer.Option("--hint", "-H", help="Additional challenge context or a solving hint."),
     ] = None,
 ) -> None:
-    """Solve a CTF or layered-encoding challenge with the autonomous AI agent."""
     cpu_model, gpu_telemetry = _print_banner()
     settings = load_settings(config)
     if provider is not None:
@@ -477,14 +463,7 @@ def solve(
             raise typer.Exit(code=1) from exc
         console.print(f"[dim white]Write-up  :[/dim white] [white]{output_path}[/white]")
 
-
 def _run_solve_with_spinner(orchestrator: AgentOrchestrator, task_prompt: str):
-    """Run the orchestrator with a monochrome Rich spinner that tracks agent progress.
-
-    The orchestrator's ``status_callback`` updates the spinner dynamically
-    (for example, ``Iteration 1 // calling peel_encoding_layers...``). The spinner
-    is cleared when ``console.status`` exits, before the final result is printed.
-    """
     with console.status(
         "[white]Iteration 00 // starting CipherMind agent...[/white]",
         spinner="dots",
@@ -496,11 +475,8 @@ def _run_solve_with_spinner(orchestrator: AgentOrchestrator, task_prompt: str):
             status_callback=lambda text: spinner.update(f"[white]{text}[/white]"),
         )
 
-
 def main() -> None:
-    """CLI entry point configured in pyproject.toml."""
     app()
-
 
 if __name__ == "__main__":
     app()

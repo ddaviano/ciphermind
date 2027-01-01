@@ -1,4 +1,3 @@
-"""Auto-solver terbatas untuk pola RSA lemah dan Diffie-Hellman berbasis XOR."""
 
 import multiprocessing
 import re
@@ -15,7 +14,6 @@ _OFFICIAL_FLAG_RE = re.compile(
     re.IGNORECASE,
 )
 
-
 def _extract_integer(text: str, names: tuple[str, ...]) -> tuple[int, str] | None:
     alternatives = "|".join(re.escape(name) for name in names)
     match = re.search(
@@ -31,16 +29,13 @@ def _extract_integer(text: str, names: tuple[str, ...]) -> tuple[int, str] | Non
     value = int(raw_value, 0) if raw_value.lower().startswith("0x") else int(raw_value)
     return value, raw_value
 
-
 def _continued_fraction(numerator: int, denominator: int) -> Iterator[int]:
     while denominator:
         quotient, remainder = divmod(numerator, denominator)
         yield quotient
         numerator, denominator = denominator, remainder
 
-
 def _wiener_private_exponent(e: int, n: int) -> int | None:
-    """Mencari eksponen privat kecil melalui konvergen pecahan berlanjut e/n."""
     previous_numerator, numerator = 0, 1
     previous_denominator, denominator = 1, 0
 
@@ -66,9 +61,7 @@ def _wiener_private_exponent(e: int, n: int) -> int | None:
             return d
     return None
 
-
 def _fermat_factors(n: int) -> tuple[int, int] | None:
-    """Mencoba memfaktorkan n dengan selisih terbatas untuk faktor yang berdekatan."""
     a = isqrt(n)
     if a * a < n:
         a += 1
@@ -83,7 +76,6 @@ def _fermat_factors(n: int) -> tuple[int, int] | None:
         a += 1
     return None
 
-
 def _factorint_worker(n: int, connection: Connection) -> None:
     from sympy import factorint
 
@@ -91,9 +83,7 @@ def _factorint_worker(n: int, connection: Connection) -> None:
     connection.send({int(prime): int(power) for prime, power in factors.items()})
     connection.close()
 
-
 def _bounded_factorint(n: int) -> dict[int, int] | None:
-    """Menjalankan factorint di proses terpisah agar waktu komputasinya dapat dibatasi."""
     start_method = "fork" if "fork" in multiprocessing.get_all_start_methods() else "spawn"
     context = multiprocessing.get_context(start_method)
     receiver, sender = context.Pipe(duplex=False)
@@ -120,7 +110,6 @@ def _bounded_factorint(n: int) -> dict[int, int] | None:
             process.terminate()
         process.join()
 
-
 def _rsa_plaintext(
     n: int, ciphertext: int, private_exponent: int, method: str
 ) -> dict | None:
@@ -134,7 +123,6 @@ def _rsa_plaintext(
         return None
     return _solution("RSA", method, plaintext)
 
-
 def _solution(algorithm: str, method: str, plaintext: str) -> dict[str, str]:
     result = {"algorithm": algorithm, "method": method, "plaintext": plaintext}
     for match in _OFFICIAL_FLAG_RE.finditer(plaintext):
@@ -142,7 +130,6 @@ def _solution(algorithm: str, method: str, plaintext: str) -> dict[str, str]:
             result["flag"] = match.group(0)
             break
     return result
-
 
 def _solve_rsa(n: int, e: int, ciphertext: int) -> dict | None:
     if n <= 1 or n.bit_length() > _RSA_MAX_BITS or e <= 1 or ciphertext < 0:
@@ -186,7 +173,6 @@ def _solve_rsa(n: int, e: int, ciphertext: int) -> dict | None:
     private_exponent = pow(e, -1, phi)
     return _rsa_plaintext(n, ciphertext, private_exponent, "factorint")
 
-
 def _extract_hex_ciphertext(text: str) -> bytes | None:
     match = re.search(
         r"""(?<![A-Za-z0-9_])enc["']?\s*[:=]\s*["']?(?:0[xX])?([0-9a-fA-F]+)""",
@@ -199,7 +185,6 @@ def _extract_hex_ciphertext(text: str) -> bytes | None:
         return bytes.fromhex(match.group(1))
     except ValueError:
         return None
-
 
 def _solve_diffie_hellman(p: int, public_a: int, private_b: int, ciphertext: bytes) -> dict | None:
     if p <= 1 or p.bit_length() > _DH_MAX_BITS or private_b < 0 or not ciphertext:
@@ -230,13 +215,7 @@ def _solve_diffie_hellman(p: int, public_a: int, private_b: int, ciphertext: byt
             candidates.append(result)
     return candidates[0] if candidates else None
 
-
 def try_auto_solve_math(text: str) -> dict | None:
-    """Mencoba memecahkan RSA kecil yang lemah atau DH dengan ciphertext XOR.
-
-    Hanya menggunakan parameter yang tertulis di input. RSA dibatasi hingga 360 bit,
-    Fermat memiliki batas iterasi, dan factorint berjalan dengan timeout proses.
-    """
     modulus = _extract_integer(text, ("n",))
     exponent = _extract_integer(text, ("e",))
     ciphertext = _extract_integer(text, ("ct", "c"))

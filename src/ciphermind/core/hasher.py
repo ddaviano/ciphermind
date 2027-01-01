@@ -1,8 +1,3 @@
-"""Modul lookup hash lokal menggunakan wordlist tetap kata sandi dan istilah CTF umum.
-
-Mendukung pencocokan cepat MD5, SHA-1, SHA-224, SHA-256, dan SHA-512
-secara offline tanpa perlu API eksternal.
-"""
 
 import hashlib
 
@@ -110,21 +105,13 @@ _ALGO_BY_LENGTH: dict[int, tuple[str, str]] = {
     128: ("SHA-512", "sha512"),
 }
 
-
 class HashLookupResult(BaseModel):
-    """Hasil pencocokan hash terhadap wordlist lokal."""
 
     hash_value: str = Field(..., description="String hash input (lowercase).")
     algorithm: str = Field(..., description="Algoritma hash yang cocok (MD5, SHA-1, atau SHA-256).")
     plaintext: str = Field(..., description="Kata sandi/istilah asli yang menghasilkan hash tersebut.")
 
-
 def lookup_hash_wordlist(hash_str: str) -> HashLookupResult | None:
-    """Cocokkan hash umum terhadap wordlist CTF lokal tetap (~500 entri).
-
-    Returns:
-        HashLookupResult jika ditemukan kecocokan, atau None jika tidak ditemukan.
-    """
     cleaned = hash_str.strip().lower()
     if cleaned.startswith("0x"):
         cleaned = cleaned[2:]

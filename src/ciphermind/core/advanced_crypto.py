@@ -1,4 +1,3 @@
-"""Analisis statistik deterministik untuk teks substitusi klasik."""
 
 from collections import Counter
 import string
@@ -32,9 +31,7 @@ _ENGLISH_FREQUENCIES = {
     "Z": 0.00074,
 }
 
-
 def analyze_ioc_and_substitution(text: str) -> dict:
-    """Hitung IoC dan bandingkan frekuensi huruf dengan distribusi bahasa Inggris."""
     letters = [character.upper() for character in text if character.isascii() and character.isalpha()]
     counts = Counter(letters)
     sample_size = len(letters)
