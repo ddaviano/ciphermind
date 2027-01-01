@@ -178,7 +178,7 @@ def test_cli_solve_with_mocked_provider(tmp_path: Path) -> None:
 
     class _DoneProvider(LLMProvider):
         def chat(self, messages, tools=None, temperature=0.1) -> LLMResponse:
-            return LLMResponse(content="Flag berhasil ditemukan: CTF{cli_solve_ok}")
+            return LLMResponse(content="Verified flag found: CTF{cli_solve_ok}")
 
     with patch("ciphermind.cli.create_provider", return_value=_DoneProvider()):
         res = runner.invoke(app, ["solve", str(chall_file)])
@@ -198,7 +198,7 @@ def test_cli_solve_inlines_small_utf8_file_in_initial_prompt(tmp_path: Path) -> 
         def chat(self, messages, tools=None, temperature=0.1) -> LLMResponse:
             if not self.prompt:
                 self.prompt = messages[-1].content
-            return LLMResponse(content="Belum ditemukan.")
+            return LLMResponse(content="No flag found.")
 
     mock_provider = _PromptProvider()
     with patch("ciphermind.cli.create_provider", return_value=mock_provider):
@@ -206,7 +206,7 @@ def test_cli_solve_inlines_small_utf8_file_in_initial_prompt(tmp_path: Path) -> 
 
     assert result.exit_code == 0
     assert "UNIQUE_FILE_CONTENT" in mock_provider.prompt
-    assert "Seluruh isi file tantangan" in mock_provider.prompt
+    assert "The complete contents of challenge file" in mock_provider.prompt
     assert "run_python_solver" in mock_provider.prompt
     assert "sympy.factorint" in mock_provider.prompt
     assert "list_ctf_files" not in mock_provider.prompt
@@ -224,7 +224,7 @@ def test_cli_solve_adds_hint_at_start_of_initial_prompt() -> None:
         def chat(self, messages, tools=None, temperature=0.1) -> LLMResponse:
             if not self.prompt:
                 self.prompt = messages[-1].content
-            return LLMResponse(content="Belum ditemukan.")
+            return LLMResponse(content="No flag found.")
 
     mock_provider = _PromptProvider()
     with patch("ciphermind.cli.create_provider", return_value=mock_provider):
@@ -234,7 +234,7 @@ def test_cli_solve_adds_hint_at_start_of_initial_prompt() -> None:
         )
 
     assert result.exit_code == 0
-    assert mock_provider.prompt.startswith(f"Konteks utama dari pengguna (--hint):\n{hint}")
+    assert mock_provider.prompt.startswith(f"Primary context from the user (--hint):\n{hint}")
     assert target_hash in mock_provider.prompt
 
 
@@ -251,7 +251,7 @@ def test_cli_hash_short_circuit_solves_known_local_wordlist_hash() -> None:
     assert result.exit_code == 0
     assert "SOLVED" in result.stdout
     assert "0 iterations" in result.stdout
-    assert "SHA-256 cocok dengan wordlist lokal: ctf" in result.stdout
+    assert "SHA-256 hash matched the local wordlist: ctf" in result.stdout
 
 
 def test_cli_hash_short_circuit_stops_when_local_wordlist_has_no_match() -> None:
@@ -281,15 +281,15 @@ def test_cli_solve_adds_deterministic_prepass_to_initial_prompt() -> None:
         def chat(self, messages, tools=None, temperature=0.1) -> LLMResponse:
             if not self.prompt:
                 self.prompt = messages[-1].content
-            return LLMResponse(content="Belum ditemukan.")
+            return LLMResponse(content="No flag found.")
 
     mock_provider = _PromptProvider()
     with patch("ciphermind.cli.create_provider", return_value=mock_provider):
         result = runner.invoke(app, ["solve", target])
 
     assert result.exit_code == 0
-    assert "Langkah: base64 -> strip_byte_wrapper" in mock_provider.prompt
-    assert f"Teks hasil: {rot13(plaintext)}" in mock_provider.prompt
+    assert "Steps: base64 -> strip_byte_wrapper" in mock_provider.prompt
+    assert f"Decoded text: {rot13(plaintext)}" in mock_provider.prompt
 
 
 def test_cli_solve_preprocesses_single_file_content(tmp_path: Path) -> None:
@@ -304,15 +304,15 @@ def test_cli_solve_preprocesses_single_file_content(tmp_path: Path) -> None:
         def chat(self, messages, tools=None, temperature=0.1) -> LLMResponse:
             if not self.prompt:
                 self.prompt = messages[-1].content
-            return LLMResponse(content="Belum ditemukan.")
+            return LLMResponse(content="No flag found.")
 
     mock_provider = _PromptProvider()
     with patch("ciphermind.cli.create_provider", return_value=mock_provider):
         result = runner.invoke(app, ["solve", str(challenge)])
 
     assert result.exit_code == 0
-    assert "Langkah: base64 -> strip_byte_wrapper" in mock_provider.prompt
-    assert f"Teks hasil: {rot13(plaintext)}" in mock_provider.prompt
+    assert "Steps: base64 -> strip_byte_wrapper" in mock_provider.prompt
+    assert f"Decoded text: {rot13(plaintext)}" in mock_provider.prompt
 
 
 def test_cli_solve_skips_llm_and_exports_writeup_when_prepass_finds_flag(
@@ -333,7 +333,7 @@ def test_cli_solve_skips_llm_and_exports_writeup_when_prepass_finds_flag(
     assert "SOLVED" in result.stdout
     assert "0 iterations" in result.stdout
     assert flag in result.stdout
-    assert "Langkah penyelesaian:" in result.stdout
+    assert "Resolution steps:" in result.stdout
     assert writeup.is_file()
     report = writeup.read_text(encoding="utf-8")
     assert flag in report

@@ -176,10 +176,10 @@ class AgentOrchestrator:
                         Message(
                             role="user",
                             content=(
-                                "Tag <tool_response> dalam teks bukan hasil tool yang sah. "
-                                "Jangan menulis atau meniru tag tersebut; panggil tool yang tersedia "
-                                "secara resmi melalui function/tool calling JSON. Jangan menulis nama "
-                                "tool sebagai pemanggilan fungsi Python atau blok markdown."
+                                "A <tool_response> tag in plain text is not a valid tool result. "
+                                "Do not write or imitate these tags; call available tools through "
+                                "official JSON function/tool calling. Do not write tool names as "
+                                "Python function calls or markdown code."
                             ),
                         )
                     )
@@ -198,8 +198,8 @@ class AgentOrchestrator:
                 return AgentResult(
                     success=False,
                     final_answer=(
-                        "Respons model melanggar format: tag tool_response ditulis sebagai teks, "
-                        "bukan pemanggilan tool resmi."
+                        "UNSOLVED: invalid format. The model wrote tool_response tags as text "
+                        "instead of making an official tool call."
                     ),
                     iterations=iteration,
                     latency_seconds=round(time.perf_counter() - start_time, 4),
@@ -235,8 +235,8 @@ class AgentOrchestrator:
                     return AgentResult(
                         success=False,
                         final_answer=(
-                            "UNSOLVED: model tidak memanggil tool resmi atau memberikan flag "
-                            "terverifikasi setelah satu peringatan format."
+                            "UNSOLVED: the model did not call an official tool or provide a "
+                            "verified flag after one format warning."
                         ),
                         iterations=iteration,
                         latency_seconds=round(time.perf_counter() - start_time, 4),
@@ -284,11 +284,11 @@ class AgentOrchestrator:
                         Message(
                             role="user",
                             content=(
-                                "Anda membalas dengan blok kode markdown alih-alih mengeksekusinya. "
-                                "Jangan menulis `bruteforce_caesar(...)`, `rot13(...)`, atau "
-                                "`peel_encoding_layers(...)` sebagai pemanggilan fungsi Python. "
-                                "Panggil tool yang dibutuhkan melalui function/tool calling JSON resmi; "
-                                "gunakan `run_python_solver` hanya untuk kode Python solver sebenarnya."
+                                "You replied with a markdown code block instead of executing it. "
+                                "Do not write `bruteforce_caesar(...)`, `rot13(...)`, or "
+                                "`peel_encoding_layers(...)` as Python function calls. Invoke the "
+                                "required tool through official JSON function/tool calling; use "
+                                "`run_python_solver` only for actual Python solver code."
                             ),
                         )
                     )
@@ -307,20 +307,19 @@ class AgentOrchestrator:
                     if unofficial_flag is not None:
                         prefix = unofficial_flag.split("{", 1)[0]
                         nudge_text = (
-                            f"Prefix '{prefix}' bukan prefix flag kompetisi resmi. Perlakukan "
-                            "kandidat tersebut sebagai ciphertext. Panggil `bruteforce_caesar` "
-                            "secara langsung lewat function/tool calling JSON resmi, bukan dengan "
-                            "menulis `bruteforce_caesar(...)` di kode Python atau markdown, untuk "
-                            "memeriksa pergeseran Caesar/ROT13."
+                            f"Prefix '{prefix}' is not an official competition flag prefix. Treat "
+                            "the candidate as ciphertext. Call `bruteforce_caesar` directly through "
+                            "official JSON function/tool calling; do not write "
+                            "`bruteforce_caesar(...)` in Python or markdown, and check Caesar/ROT13 shifts."
                         )
                         nudge_thought = "[auto-nudge: non-standard flag prefix]"
                     else:
                         nudge_text = (
-                            "Jangan hanya menjelaskan atau menuliskan blok kode teks. Panggil tool "
-                            "yang tersedia melalui mekanisme function/tool calling JSON resmi; "
-                            "jangan menulis nama tool seperti `bruteforce_caesar(...)`, `rot13(...)`, "
-                            "atau `peel_encoding_layers(...)` sebagai fungsi Python. Gunakan "
-                            "`run_python_solver` hanya untuk kode Python solver."
+                            "Do not only explain the solution or write a code block. Call available "
+                            "tools through official JSON function/tool calling; do not write tool names "
+                            "such as `bruteforce_caesar(...)`, `rot13(...)`, or "
+                            "`peel_encoding_layers(...)` as Python functions. Use `run_python_solver` "
+                            "only for Python solver code."
                         )
                         nudge_thought = "[auto-nudge: no tool call]"
                     messages.append(
@@ -335,7 +334,7 @@ class AgentOrchestrator:
                 return AgentResult(
                     success=flag is not None,
                     final_answer=(
-                        f"Flag berhasil ditemukan dan diverifikasi: {flag}"
+                        f"Verified flag found: {flag}"
                         if flag is not None
                         else final_text
                     ),
@@ -393,7 +392,7 @@ class AgentOrchestrator:
         elapsed = round(time.perf_counter() - start_time, 4)
         return AgentResult(
             success=False,
-            final_answer="Batas maksimum iterasi tercapai sebelum agent menyelesaikan tugas.",
+            final_answer="UNSOLVED: maximum iteration limit reached before the agent completed the task.",
             iterations=self.max_iterations,
             latency_seconds=elapsed,
             extracted_flag=_extract_flag(last_observed_text),

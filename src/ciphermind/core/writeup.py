@@ -1,4 +1,4 @@
-"""Pembuatan write-up Markdown lokal dari hasil solve CipherMind."""
+"""Generate local Markdown write-ups from CipherMind solve results."""
 
 from pathlib import Path
 import re
@@ -22,7 +22,7 @@ def render_writeup(
     solution_scripts: list[str],
     flag: str,
 ) -> str:
-    """Render laporan Markdown berisi target, metode, trace, skrip, dan flag."""
+    """Render a Markdown report with the target, methods, trace, scripts, and verified flag."""
     methods_list = "\n".join(f"- `{method}`" for method in methods) or "- Deterministic pre-pass"
     trace_entries: list[str] = []
     for step in trace:
@@ -74,7 +74,7 @@ def export_writeup(
     solution_scripts: list[str],
     flag: str,
 ) -> Path:
-    """Tulis laporan Markdown ke path yang dipilih pengguna."""
+    """Write a Markdown report to the user-selected path."""
     output_path = Path(path).expanduser()
     output_path.write_text(
         render_writeup(

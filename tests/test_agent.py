@@ -357,7 +357,7 @@ def test_orchestrator_uses_clean_summary_for_flag_from_tool_output() -> None:
     result = AgentOrchestrator(provider=mock_provider, max_iterations=3).run("Solve this")
 
     assert result.extracted_flag == flag
-    assert result.final_answer == f"Flag berhasil ditemukan dan diverifikasi: {flag}"
+    assert result.final_answer == f"Verified flag found: {flag}"
 
 
 def test_orchestrator_nudges_fake_tool_response_tags_before_official_tool_call() -> None:
@@ -472,7 +472,7 @@ def test_orchestrator_treats_unknown_prefix_as_ciphertext_and_does_not_double_wr
     assert result.success is True
     assert result.iterations == 3
     assert result.extracted_flag == official_flag
-    assert result.final_answer == f"Flag berhasil ditemukan dan diverifikasi: {official_flag}"
+    assert result.final_answer == f"Verified flag found: {official_flag}"
     assert "CTF{DUCTF{" not in result.final_answer
     assert result.steps[0].thought == "[auto-nudge: non-standard flag prefix]"
     assert result.steps[1].tool_calls[0]["name"] == "bruteforce_caesar"
@@ -523,7 +523,7 @@ def test_orchestrator_nudges_code_blocks_toward_run_python_solver() -> None:
                     )
                 ]
             ),
-            LLMResponse(content="Flag terverifikasi dari sandbox: CTF{nudge_ok}"),
+            LLMResponse(content="Flag verified by the sandbox: CTF{nudge_ok}"),
         ]
     )
 

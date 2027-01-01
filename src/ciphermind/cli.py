@@ -1,8 +1,8 @@
-"""Antarmuka Command Line Interface (CLI) CipherMind bergaya Monochrome Unix.
+"""CipherMind's monochrome command-line interface.
 
-Menyediakan dua perintah utama:
-- `scan`: Analisis deterministik cepat (entropi & deteksi hash/encoding) tanpa LLM.
-- `solve`: Agen AI otonom (ReAct + Sandbox) untuk mendekode atau memecahkan file CTF.
+Provides two primary commands:
+- `scan`: Fast deterministic analysis of entropy, hashes, and encodings without an LLM.
+- `solve`: A ReAct agent with constrained solver execution for CTF challenges.
 """
 
 import csv
@@ -45,7 +45,7 @@ _DIVIDER = "─" * 64
 
 
 def _get_hardware_telemetry() -> tuple[str, str]:
-    """Ambil identitas CPU dan telemetry GPU tanpa dependensi eksternal."""
+    """Read CPU and GPU telemetry without external Python dependencies."""
     cpu_model = ""
     try:
         for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
@@ -84,7 +84,7 @@ def _get_hardware_telemetry() -> tuple[str, str]:
 
 
 def _print_banner() -> tuple[str, str]:
-    """Ambil informasi hardware untuk metadata writeup tanpa mencetak banner duplikat."""
+    """Return hardware metadata without printing a duplicate banner."""
     return _get_hardware_telemetry()
 
 
@@ -101,11 +101,11 @@ def _print_header(section_title: str) -> None:
 def scan(
     target: Annotated[
         str,
-        typer.Argument(help="String ciphertext/hash atau path ke file teks yang akan dipindai."),
+        typer.Argument(help="Ciphertext/hash string or path to a text file to scan."),
     ],
 ) -> None:
-    """Memindai entropi dan pola hash/encoding secara deterministik (tanpa LLM)."""
-    
+    """Scan entropy and hash/encoding patterns deterministically, without an LLM."""
+
     target_path = Path(target)
     if target_path.is_file():
         raw_text = target_path.read_text(encoding="utf-8", errors="replace").strip()
@@ -171,43 +171,43 @@ def scan(
 def solve(
     target: Annotated[
         str,
-        typer.Argument(help="String tantangan, path file CTF, atau direktori soal CTF."),
+        typer.Argument(help="Challenge string, CTF file path, or challenge directory."),
     ],
     config: Annotated[
         Path,
-        typer.Option("--config", "-c", help="Path ke file konfigurasi YAML."),
+        typer.Option("--config", "-c", help="Path to the YAML configuration file."),
     ] = Path("config/settings.yaml"),
     provider: Annotated[
         Optional[str],
-        typer.Option("--provider", "-p", help="Override provider aktif ('ollama' atau 'openai_api')."),
+        typer.Option("--provider", "-p", help="Override the active provider ('ollama' or 'openai_api')."),
     ] = None,
     model: Annotated[
         Optional[str],
-        typer.Option("--model", "-m", help="Override nama model LLM."),
+        typer.Option("--model", "-m", help="Override the LLM model name."),
     ] = None,
     max_iterations: Annotated[
         Optional[int],
-        typer.Option("--max-iterations", help="Batas maksimum iterasi ReAct agent."),
+        typer.Option("--max-iterations", help="Maximum number of ReAct agent iterations."),
     ] = None,
     verbose: Annotated[
         bool,
-        typer.Option("--verbose", "-v", help="Tampilkan detail pemanggilan tool di setiap iterasi."),
+        typer.Option("--verbose", "-v", help="Show tool-call details for each iteration."),
     ] = False,
     writeup: Annotated[
         Optional[Path],
-        typer.Option("--writeup", help="Simpan write-up Markdown jika tantangan berhasil diselesaikan."),
+        typer.Option("--writeup", help="Save a Markdown write-up when the challenge is solved."),
     ] = None,
     hint: Annotated[
         Optional[str],
-        typer.Option("--hint", "-H", help="Konteks atau petunjuk tambahan tentang tantangan."),
+        typer.Option("--hint", "-H", help="Additional challenge context or a solving hint."),
     ] = None,
 ) -> None:
-    """Memecahkan tantangan CTF atau encoding berlapis menggunakan Autonomous AI Agent."""
+    """Solve a CTF or layered-encoding challenge with the autonomous AI agent."""
     cpu_model, gpu_telemetry = _print_banner()
     settings = load_settings(config)
     if provider is not None:
         if provider not in ("ollama", "openai_api"):
-            console.print(f"[bold white]Error:[/bold white] [white]Unknown provider '{provider}'[/white]")
+            console.print(f"[bold white]Error:[/bold white] [white]Unknown provider '{provider}'.[/white]")
             raise typer.Exit(code=1)
         settings.active_provider = provider
 
@@ -227,11 +227,11 @@ def solve(
         file_names = sorted(p.name for p in workspace_dir.iterdir() if p.is_file())
         files_info = ", ".join(file_names) if file_names else "(empty)"
         task_prompt = (
-            f"Analisis dan pecahkan tantangan kriptografi CTF di direktori '{workspace_dir.name}'. "
-            f"File yang tersedia: {files_info}. "
-            "Baca file tantangan dengan `read_ctf_file`, lalu tulis dan jalankan skrip Python solver "
-            "menggunakan `run_python_solver` (file di direktori ini tersedia di working directory sandbox) "
-            "hingga mencetak flag CTF{...}."
+            f"Analyze and solve the CTF cryptography challenge in directory '{workspace_dir.name}'. "
+            f"Available files: {files_info}. "
+            "Read the challenge file with `read_ctf_file`, then write and run a Python solver with "
+            "`run_python_solver` (files in this directory are available in the sandbox working directory) "
+            "until it prints the CTF{...} flag."
         )
     elif target_path.is_file():
         resolved_file = target_path.resolve()
@@ -245,33 +245,32 @@ def solve(
         preprocess_text = inline_content
         if inline_content is not None:
             task_prompt = (
-                f"Seluruh isi file tantangan '{resolved_file.name}' sudah diberikan secara lengkap "
-                "di bawah ini. Gunakan konten tersebut secara langsung; jangan membuang iterasi "
-                "untuk membaca ulang file. Langsung analisis, tulis, dan jalankan skrip Python solver "
-                "melalui `run_python_solver` untuk memfaktorkan atau memecahkan tantangan dan "
-                "mencetak flag CTF{...}. Untuk tantangan RSA, gunakan `sympy.factorint` bila sesuai."
+                f"The complete contents of challenge file '{resolved_file.name}' are included below. "
+                "Use them directly; do not spend an iteration rereading the file. Analyze the data, "
+                "then write and run a Python solver with `run_python_solver` to factor or solve the "
+                "challenge and print its CTF{...} flag. For RSA challenges, use `sympy.factorint` when appropriate."
             )
             task_prompt += (
-                f"\n\nKonten file '{resolved_file.name}' (UTF-8):\n{inline_content}"
+                f"\n\nContents of '{resolved_file.name}' (UTF-8):\n{inline_content}"
             )
         else:
             task_prompt = (
-                f"Analisis dan pecahkan tantangan kriptografi CTF dari file '{resolved_file.name}'. "
-                "(Periksa file pendukung lain di direktori yang sama dengan `list_ctf_files` jika ada.) "
-                "Gunakan `read_ctf_file` untuk membaca file tantangan, lalu gunakan tools yang sesuai "
-                "atau `run_python_solver` hingga menemukan flag CTF{...}."
+                f"Analyze and solve the CTF cryptography challenge in file '{resolved_file.name}'. "
+                "If needed, check for supporting files in the same directory with `list_ctf_files`. "
+                "Read the challenge with `read_ctf_file`, then use appropriate tools or "
+                "`run_python_solver` to find the CTF{...} flag."
             )
     else:
         workspace_dir = Path.cwd().resolve()
         preprocess_text = target
         task_prompt = (
-            "Analisis dan pecahkan string tantangan kriptografi/encoding berikut hingga "
-            f"mendapatkan plaintext akhir atau flag CTF{{...}}:\n{target}"
+            "Analyze and solve the following cryptography/encoding challenge to recover "
+            f"the final plaintext or CTF{{...}} flag:\n{target}"
         )
 
     if hint and hint.strip():
         task_prompt = (
-            f"Konteks utama dari pengguna (--hint):\n{hint.strip()}\n\n{task_prompt}"
+            f"Primary context from the user (--hint):\n{hint.strip()}\n\n{task_prompt}"
         )
 
     prepass_started = time.perf_counter()
@@ -312,13 +311,13 @@ def solve(
                 f"{auto_solution['algorithm']}:{auto_solution['method']}"
             )
         if not solution_steps:
-            solution_steps.append("validasi_prefix_kompetisi")
+            solution_steps.append("competition_prefix_validation")
         steps_summary = " -> ".join(solution_steps)
         result = AgentResult(
             success=True,
             final_answer=(
-                f"Flag berhasil ditemukan dan diverifikasi: {prepass_flag}"
-                f"\nLangkah penyelesaian: {steps_summary}"
+                f"Verified flag found: {prepass_flag}"
+                f"\nResolution steps: {steps_summary}"
             ),
             iterations=0,
             latency_seconds=round(time.perf_counter() - prepass_started, 4),
@@ -336,7 +335,7 @@ def solve(
             result = AgentResult(
                 success=True,
                 final_answer=(
-                    f"Hash {hash_lookup_result.algorithm} cocok dengan wordlist lokal: "
+                    f"{hash_lookup_result.algorithm} hash matched the local wordlist: "
                     f"{hash_lookup_result.plaintext}"
                 ),
                 iterations=0,
@@ -371,13 +370,13 @@ def solve(
         if preprocessing is not None and preprocessing["layers_peeled"] > 0:
             steps = " -> ".join(preprocessing["steps"])
             task_prompt += (
-                "\n\nHasil pra-pemrosesan deterministik (gunakan sebagai konteks awal):"
-                f"\nLangkah: {steps}"
-                f"\nTeks hasil: {preprocessing['final_text']}"
+                "\n\nDeterministic pre-pass results (use as initial context):"
+                f"\nSteps: {steps}"
+                f"\nDecoded text: {preprocessing['final_text']}"
             )
         if auto_solution is not None:
             task_prompt += (
-                "\n\nHasil auto-solver matematis deterministik "
+                "\n\nDeterministic mathematical solver result "
                 f"({auto_solution['algorithm']} / {auto_solution['method']}):\n"
                 f"{auto_solution['plaintext']}"
             )
@@ -479,11 +478,11 @@ def solve(
 
 
 def _run_solve_with_spinner(orchestrator: AgentOrchestrator, task_prompt: str):
-    """Menjalankan orchestrator dengan spinner monochrome rich yang mengikuti progres agent.
+    """Run the orchestrator with a monochrome Rich spinner that tracks agent progress.
 
-    Teks spinner diperbarui secara dinamis lewat ``status_callback`` orchestrator
-    (contoh: ``Iteration 1 // calling peel_encoding_layers...``) dan otomatis dibersihkan
-    saat konteks ``console.status`` keluar, sebelum hasil akhir dicetak.
+    The orchestrator's ``status_callback`` updates the spinner dynamically
+    (for example, ``Iteration 1 // calling peel_encoding_layers...``). The spinner
+    is cleared when ``console.status`` exits, before the final result is printed.
     """
     with console.status(
         "[white]Iteration 00 // starting CipherMind agent...[/white]",
@@ -498,7 +497,7 @@ def _run_solve_with_spinner(orchestrator: AgentOrchestrator, task_prompt: str):
 
 
 def main() -> None:
-    """Entry point CLI untuk pyproject.toml."""
+    """CLI entry point configured in pyproject.toml."""
     app()
 
 

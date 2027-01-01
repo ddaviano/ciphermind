@@ -83,7 +83,7 @@ def detect_hash(text: str) -> list[DetectionResult]:
                 name="Argon2",
                 confidence=0.99,
                 entropy=entropy,
-                reason="Cocok dengan format standar PHC Argon2 ($argon2id/$argon2i/$argon2d).",
+                reason="Matches the standard PHC Argon2 format ($argon2id/$argon2i/$argon2d).",
             )
         )
 
@@ -94,7 +94,7 @@ def detect_hash(text: str) -> list[DetectionResult]:
                 name="Bcrypt",
                 confidence=0.99,
                 entropy=entropy,
-                reason="Cocok dengan prefix Bcrypt ($2a$/$2b$/$2y$) dan panjang 60 karakter.",
+                reason="Matches a Bcrypt prefix ($2a$/$2b$/$2y$) and the standard 60-character length.",
             )
         )
 
@@ -103,12 +103,12 @@ def detect_hash(text: str) -> list[DetectionResult]:
         algo_name = _HEX_HASH_LENGTHS[len(hex_body)]
         if entropy >= 3.0:
             confidence = 0.88
-            reason = f"Panjang {len(hex_body)} karakter hex valid dengan entropi tinggi ({entropy:.2f})."
+            reason = f"Valid {len(hex_body)}-character hexadecimal string with high entropy ({entropy:.2f})."
         else:
             confidence = 0.45
             reason = (
-                f"Panjang {len(hex_body)} karakter hex cocok {algo_name}, "
-                f"namun entropi rendah ({entropy:.2f})."
+                f"The {len(hex_body)}-character hexadecimal length matches {algo_name}, "
+                f"but entropy is low ({entropy:.2f})."
             )
         results.append(
             DetectionResult(
@@ -152,7 +152,7 @@ def detect_encoding(text: str) -> list[DetectionResult]:
                     name="JWT",
                     confidence=0.99,
                     entropy=entropy,
-                    reason="Terdiri dari 3 segmen Base64url dengan header dan payload JSON valid.",
+                    reason="Contains three Base64url segments with valid JSON header and payload.",
                 )
             )
 
@@ -165,7 +165,7 @@ def detect_encoding(text: str) -> list[DetectionResult]:
                 name="URL",
                 confidence=round(confidence, 2),
                 entropy=entropy,
-                reason=f"Ditemukan {len(url_matches)} pola percent-encoding (%XX).",
+                reason=f"Found {len(url_matches)} percent-encoding pattern(s) (%XX).",
             )
         )
 
@@ -186,7 +186,7 @@ def detect_encoding(text: str) -> list[DetectionResult]:
                 name="Hex",
                 confidence=confidence,
                 entropy=entropy,
-                reason=f"Charset hexadecimal dengan panjang genap ({len(hex_body)} karakter).",
+                reason=f"Hexadecimal character set with an even length ({len(hex_body)} characters).",
             )
         )
 
@@ -215,7 +215,7 @@ def detect_encoding(text: str) -> list[DetectionResult]:
                         name="Base64",
                         confidence=confidence,
                         entropy=entropy,
-                        reason="Lolos validasi charset dan dekode Base64 (kelipatan 4 karakter).",
+                        reason="Passes Base64 character-set validation and decoding (length is a multiple of 4).",
                     )
                 )
             except Exception:
@@ -232,7 +232,7 @@ def detect_encoding(text: str) -> list[DetectionResult]:
                         name="Base32",
                         confidence=0.88,
                         entropy=entropy,
-                        reason="Charset Base32 valid dan hasil dekode berupa teks UTF-8 yang dapat dicetak.",
+                        reason="Valid Base32 character set; decoded result is printable UTF-8 text.",
                     )
                 )
         except (binascii.Error, UnicodeDecodeError, ValueError):
@@ -259,7 +259,7 @@ def detect_encoding(text: str) -> list[DetectionResult]:
                         name="Binary",
                         confidence=0.94,
                         entropy=entropy,
-                        reason="Terdiri dari grup 8-bit 0/1 yang menghasilkan teks UTF-8 dapat dicetak.",
+                        reason="Contains 8-bit groups of 0s and 1s that decode to printable UTF-8 text.",
                     )
                 )
         except UnicodeDecodeError:
@@ -276,7 +276,7 @@ def detect_encoding(text: str) -> list[DetectionResult]:
                         name="Decimal ASCII",
                         confidence=0.90,
                         entropy=entropy,
-                        reason="Deretan angka desimal 32-126 dipisahkan spasi dan valid sebagai ASCII cetak.",
+                        reason="Space-separated decimal values from 32 to 126 form printable ASCII.",
                     )
                 )
 
@@ -294,7 +294,7 @@ def detect_all(text: str) -> list[DetectionResult]:
                 name="caesar_or_rot13",
                 confidence=0.85,
                 entropy=shannon_entropy(text.strip()),
-                reason="Format flag dengan prefix non-standar; prioritaskan pemeriksaan Caesar/ROT13.",
+                reason="Flag-like format with a non-standard prefix; prioritize Caesar/ROT13 checks.",
             )
         )
     return sorted(combined, key=lambda item: item.confidence, reverse=True)
