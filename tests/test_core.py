@@ -1,13 +1,12 @@
-
 import base64
 import hashlib
 import urllib.parse
 
 import pytest
 
-from ciphermind.core.classical import break_vigenere, bruteforce_caesar
 from ciphermind.core.advanced_crypto import analyze_ioc_and_substitution
 from ciphermind.core.auto_crypto import try_auto_solve_math
+from ciphermind.core.classical import break_vigenere, bruteforce_caesar
 from ciphermind.core.codec import (
     bruteforce_xor_single_byte,
     decode_base64,
@@ -20,17 +19,24 @@ from ciphermind.core.codec import (
     xor_single_byte,
 )
 from ciphermind.core.detector import detect_all, detect_encoding, detect_hash
-from ciphermind.core.entropy import analyze_entropy, character_distribution, shannon_entropy
+from ciphermind.core.entropy import (
+    analyze_entropy,
+    character_distribution,
+    shannon_entropy,
+)
 from ciphermind.core.hasher import COMMON_WORDLIST, lookup_hash_wordlist
+
 
 def test_shannon_entropy_empty_and_uniform() -> None:
     assert shannon_entropy("") == 0.0
     assert shannon_entropy(b"") == 0.0
     assert shannon_entropy("aaaaaaa") == 0.0
 
+
 def test_shannon_entropy_balanced_binary() -> None:
     assert shannon_entropy("01010101") == pytest.approx(1.0)
     assert shannon_entropy(b"\x00\xff\x00\xff") == pytest.approx(1.0)
+
 
 def test_analyze_ioc_and_substitution_reports_ioc_and_frequencies() -> None:
     report = analyze_ioc_and_substitution("AAAB")
@@ -39,6 +45,7 @@ def test_analyze_ioc_and_substitution_reports_ioc_and_frequencies() -> None:
     assert report["ioc"] == pytest.approx(0.5)
     assert report["frequency_analysis"]["A"]["count"] == 3
     assert report["frequency_analysis"]["B"]["observed_percent"] == 25.0
+
 
 def test_character_distribution_and_analyze_report() -> None:
     dist = character_distribution("aab")
@@ -52,6 +59,7 @@ def test_character_distribution_and_analyze_report() -> None:
     assert report.shannon_entropy == pytest.approx(8.0)
     assert report.normalized_entropy == pytest.approx(1.0)
     assert report.classification == "high"
+
 
 @pytest.mark.parametrize(
     ("sample", "expected_name"),
@@ -76,6 +84,7 @@ def test_detect_hash_algorithms(sample: str, expected_name: str) -> None:
     assert results[0].name == expected_name
     assert results[0].confidence >= 0.85
 
+
 def test_detect_encoding_variants() -> None:
     jwt_token = (
         "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9."
@@ -95,6 +104,7 @@ def test_detect_encoding_variants() -> None:
     b64_res = detect_encoding("Q1RGe2hlbGxvX3dvcmxkIX0=")
     assert b64_res[0].name == "Base64"
 
+
 def test_detect_new_encoding_patterns() -> None:
     base32 = base64.b32encode(b"printable text").decode("ascii")
     binary = " ".join(f"{byte:08b}" for byte in b"Binary text")
@@ -108,15 +118,20 @@ def test_detect_new_encoding_patterns() -> None:
         assert result.confidence >= 0.85
         assert result.reason
 
+
 def test_detect_all_returns_sorted_candidates() -> None:
     results = detect_all("5d41402abc4b2a76b9719d911017c592")
     confidences = [r.confidence for r in results]
     assert confidences == sorted(confidences, reverse=True)
     assert results[0].name == "MD5"
 
+
 def test_detect_all_prioritizes_nonstandard_braced_flag_as_caesar_or_rot13() -> None:
-    candidate = next(item for item in detect_all("cipher{gur_synt_vf_uryyb}") if
-                     item.name == "caesar_or_rot13")
+    candidate = next(
+        item
+        for item in detect_all("cipher{gur_synt_vf_uryyb}")
+        if item.name == "caesar_or_rot13"
+    )
     assert candidate.confidence == 0.85
 
     for standard_flag in (
@@ -126,7 +141,10 @@ def test_detect_all_prioritizes_nonstandard_braced_flag_as_caesar_or_rot13() -> 
         "FLAG{ciphertext}",
         "academy{ciphertext}",
     ):
-        assert not any(item.name == "caesar_or_rot13" for item in detect_all(standard_flag))
+        assert not any(
+            item.name == "caesar_or_rot13" for item in detect_all(standard_flag)
+        )
+
 
 def test_try_auto_solve_math_rsa_small_modulus() -> None:
     p, q, exponent = 1009, 1013, 17
@@ -142,6 +160,7 @@ def test_try_auto_solve_math_rsa_small_modulus() -> None:
     assert result["plaintext"] == plaintext.decode("ascii")
     assert result.get("flag") is None
 
+
 def test_try_auto_solve_math_rsa_wiener_attack() -> None:
     p, q = 1009, 1013
     modulus = p * q
@@ -151,13 +170,12 @@ def test_try_auto_solve_math_rsa_wiener_attack() -> None:
     message = ord("A")
     ciphertext = pow(message, exponent, modulus)
 
-    result = try_auto_solve_math(
-        f"n = {modulus}; e = {exponent}; c = {ciphertext}"
-    )
+    result = try_auto_solve_math(f"n = {modulus}; e = {exponent}; c = {ciphertext}")
 
     assert result is not None
     assert result["method"] == "wiener"
     assert result["plaintext"] == "A"
+
 
 def test_try_auto_solve_math_rsa_uses_bounded_factorint_fallback() -> None:
     p, q, exponent = 1009, 1_000_003, 17
@@ -169,6 +187,7 @@ def test_try_auto_solve_math_rsa_uses_bounded_factorint_fallback() -> None:
     assert result is not None
     assert result["method"] == "factorint"
     assert result["plaintext"] == "A"
+
 
 @pytest.mark.parametrize(
     ("key_mode", "expected_method"),
@@ -204,6 +223,7 @@ def test_try_auto_solve_math_diffie_hellman_xor(
     assert result["plaintext"] == plaintext.decode("ascii")
     assert result["flag"] == plaintext.decode("ascii")
 
+
 def test_base64_encode_decode_roundtrip() -> None:
     original = "CTF{base64_test_123!}"
     encoded = encode_base64(original)
@@ -214,17 +234,20 @@ def test_base64_encode_decode_roundtrip() -> None:
     url_encoded = encode_base64(b"\xfb\xff\xfe", urlsafe=True)
     assert decode_base64(url_encoded, urlsafe=True) == b"\xfb\xff\xfe"
 
+
 def test_hex_encode_decode_roundtrip() -> None:
     assert encode_hex("CTF", prefix=True) == "0x435446"
     assert decode_hex("0x43 54 46") == b"CTF"
     with pytest.raises(ValueError):
         decode_hex("ZZZZ")
 
+
 def test_rot13_symmetry() -> None:
     plaintext = "CTF{Hello_World_2025!}"
     cipher = rot13(plaintext)
     assert cipher == "PGS{Uryyb_Jbeyq_2025!}"
     assert rot13(cipher) == plaintext
+
 
 def test_xor_single_byte_and_bruteforce() -> None:
     secret = b"CTF{xor_single_byte_is_easy}"
@@ -240,6 +263,7 @@ def test_xor_single_byte_and_bruteforce() -> None:
     with pytest.raises(ValueError):
         xor_single_byte(secret, 300)
 
+
 def test_xor_repeating_key() -> None:
     secret = b"Attack at dawn! CTF{repeating_xor}"
     key = b"KEY"
@@ -249,6 +273,7 @@ def test_xor_repeating_key() -> None:
     with pytest.raises(ValueError):
         xor_repeating_key(secret, b"")
 
+
 def test_peel_encoding_layers_nested() -> None:
     flag = "CTF{peel_test_ok}"
     layered_hex_b64 = encode_hex(encode_base64(flag))
@@ -257,6 +282,7 @@ def test_peel_encoding_layers_nested() -> None:
     assert result["final_text"] == flag
     assert result["layers_peeled"] == 2
     assert result["steps"] == ["hex", "base64"]
+
 
 def test_peel_encoding_layers_base64_wrapper_and_caesar_shift() -> None:
     flag = "CTF{combined_preprocessing}"
@@ -268,6 +294,7 @@ def test_peel_encoding_layers_base64_wrapper_and_caesar_shift() -> None:
     assert result["final_text"] == flag
     assert result["steps"] == ["base64", "strip_byte_wrapper", "caesar_shift"]
 
+
 def test_peel_encoding_layers_auto_decrypts_caesar_flag_after_encoded_layers() -> None:
     flag = "CTF{peel_then_rot13}"
     layered = encode_hex(encode_base64(rot13(flag)))
@@ -275,6 +302,7 @@ def test_peel_encoding_layers_auto_decrypts_caesar_flag_after_encoded_layers() -
     result = peel_encoding_layers(layered)
     assert result["final_text"] == flag
     assert result["steps"] == ["hex", "base64", "caesar_shift"]
+
 
 def test_peel_encoding_layers_wrapper_and_limits() -> None:
     flag = "CTF{peel_wrapper_ok}"
@@ -292,6 +320,7 @@ def test_peel_encoding_layers_wrapper_and_limits() -> None:
     capped = peel_encoding_layers(layered_hex_b64, max_layers=1)
     assert capped["layers_peeled"] == 1
     assert capped["final_text"] == encode_base64(flag)
+
 
 def test_peel_encoding_layers_mixed_chain() -> None:
     flag = "CTF{mixed_chain_ok}"
@@ -311,6 +340,7 @@ def test_peel_encoding_layers_mixed_chain() -> None:
     assert res_wrapped["final_text"] == flag
     assert res_wrapped["steps"] == ["strip_byte_wrapper", "hex", "base64"]
 
+
 def test_peel_encoding_layers_base32_binary_hex_chain() -> None:
     flag = "CTF{base32_binary_hex}"
     hex_text = encode_hex(flag)
@@ -321,6 +351,7 @@ def test_peel_encoding_layers_base32_binary_hex_chain() -> None:
 
     assert result["final_text"] == flag
     assert result["steps"] == ["base32", "binary", "hex"]
+
 
 def test_peel_encoding_layers_base85_and_ascii85() -> None:
     flag = "CTF{base85_ok}"
@@ -338,6 +369,7 @@ def test_peel_encoding_layers_base85_and_ascii85() -> None:
         assert result["final_text"] == flag
         assert result["steps"][0] == expected_step
 
+
 def test_peel_encoding_layers_binary_octal_and_decimal_ascii() -> None:
     flag = "CTF{ascii_codes}"
     representations = (
@@ -354,6 +386,7 @@ def test_peel_encoding_layers_binary_octal_and_decimal_ascii() -> None:
         assert result["final_text"] == expected_text
         assert result["steps"][0] == expected_step
 
+
 def test_peel_encoding_layers_rejects_nonprintable_decoded_bytes() -> None:
     binary_nul = "00000000"
     result = peel_encoding_layers(binary_nul)
@@ -361,17 +394,21 @@ def test_peel_encoding_layers_rejects_nonprintable_decoded_bytes() -> None:
     assert result["final_text"] == binary_nul
     assert result["steps"] == []
 
+
 def test_bruteforce_caesar_and_rot13() -> None:
     plaintext = "The quick brown fox jumps over the lazy dog in the park."
     cipher = "".join(
-        chr((ord(c) - 65 + 7) % 26 + 65) if "A" <= c <= "Z"
-        else chr((ord(c) - 97 + 7) % 26 + 97) if "a" <= c <= "z"
+        chr((ord(c) - 65 + 7) % 26 + 65)
+        if "A" <= c <= "Z"
+        else chr((ord(c) - 97 + 7) % 26 + 97)
+        if "a" <= c <= "z"
         else c
         for c in plaintext
     )
     candidates = bruteforce_caesar(cipher, top_n=3)
     assert candidates[0].shift == 7
     assert candidates[0].plaintext == plaintext
+
 
 def test_break_vigenere_with_ioc() -> None:
     plaintext = (
@@ -394,6 +431,7 @@ def test_break_vigenere_with_ioc() -> None:
     assert result.key == key
     assert result.key_length == 3
     assert result.plaintext == plaintext
+
 
 def test_lookup_hash_wordlist_common_algorithms() -> None:
     assert len(COMMON_WORDLIST) >= 400

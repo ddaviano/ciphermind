@@ -1,4 +1,3 @@
-
 import json
 import re
 import time
@@ -29,15 +28,15 @@ _CODE_BLOCK_RE = re.compile(r"```[A-Za-z0-9_+\-.]*[^\S\n]*\r?\n?(.*?)```", re.DO
 
 AgentStatus = Literal["solved", "unsolved", "refused", "max_iterations"]
 
-class AgentStep(BaseModel):
 
+class AgentStep(BaseModel):
     iteration: int
     thought: str = ""
     tool_calls: list[dict[str, Any]] = Field(default_factory=list)
     tool_results: list[dict[str, Any]] = Field(default_factory=list)
 
-class AgentResult(BaseModel):
 
+class AgentResult(BaseModel):
     success: bool
     final_answer: str
     iterations: int
@@ -45,6 +44,7 @@ class AgentResult(BaseModel):
     extracted_flag: str | None = None
     status: AgentStatus = "unsolved"
     steps: list[AgentStep] = Field(default_factory=list)
+
 
 def _extract_flag(text: str) -> str | None:
     for match in _CTF_FLAG_RE.finditer(text):
@@ -57,13 +57,20 @@ def _extract_flag(text: str) -> str | None:
             return candidate
     return None
 
+
 def _find_unofficial_flag(text: str) -> str | None:
     for match in _CTF_FLAG_RE.finditer(text):
-        if match.group(1).casefold() not in _OFFICIAL_FLAG_PREFIXES and match.group(2) != "...":
+        if (
+            match.group(1).casefold() not in _OFFICIAL_FLAG_PREFIXES
+            and match.group(2) != "..."
+        ):
             return match.group(0)
     return None
 
-def _try_parse_inline_tool_call(content: str, available_tools: set[str]) -> list[ToolCall]:
+
+def _try_parse_inline_tool_call(
+    content: str, available_tools: set[str]
+) -> list[ToolCall]:
     decoder = json.JSONDecoder()
     calls: list[ToolCall] = []
     idx = 0
@@ -83,13 +90,19 @@ def _try_parse_inline_tool_call(content: str, available_tools: set[str]) -> list
         if isinstance(data, dict):
             name = data.get("name")
             args = data.get("arguments", {})
-            if isinstance(name, str) and name in available_tools and isinstance(args, dict):
-                calls.append(ToolCall(id=f"inline_call_{len(calls)}", name=name, arguments=args))
+            if (
+                isinstance(name, str)
+                and name in available_tools
+                and isinstance(args, dict)
+            ):
+                calls.append(
+                    ToolCall(id=f"inline_call_{len(calls)}", name=name, arguments=args)
+                )
 
     return calls
 
-class AgentOrchestrator:
 
+class AgentOrchestrator:
     def __init__(
         self,
         provider: LLMProvider,
@@ -134,7 +147,9 @@ class AgentOrchestrator:
         tool_format_nudge_count = 0
 
         for iteration in range(1, self.max_iterations + 1):
-            self._notify(f"Iteration {iteration:02d} // waiting for LLM response...", callback)
+            self._notify(
+                f"Iteration {iteration:02d} // waiting for LLM response...", callback
+            )
             response = self.provider.chat(
                 messages=messages,
                 tools=tools_schema,
@@ -165,7 +180,10 @@ class AgentOrchestrator:
                         )
                     )
                     steps.append(
-                        AgentStep(iteration=iteration, thought="[auto-nudge: fake tool_response tags]")
+                        AgentStep(
+                            iteration=iteration,
+                            thought="[auto-nudge: fake tool_response tags]",
+                        )
                     )
                     continue
 
@@ -174,7 +192,10 @@ class AgentOrchestrator:
                     callback,
                 )
                 steps.append(
-                    AgentStep(iteration=iteration, thought="[format violation: fake tool_response tags]")
+                    AgentStep(
+                        iteration=iteration,
+                        thought="[format violation: fake tool_response tags]",
+                    )
                 )
                 return AgentResult(
                     success=False,
@@ -192,7 +213,9 @@ class AgentOrchestrator:
             tool_calls = response.tool_calls
             used_inline_fallback = False
             if not tool_calls and response.content:
-                tool_calls = _try_parse_inline_tool_call(response.content, available_names)
+                tool_calls = _try_parse_inline_tool_call(
+                    response.content, available_names
+                )
                 used_inline_fallback = bool(tool_calls)
 
             if not tool_calls:
@@ -231,7 +254,11 @@ class AgentOrchestrator:
                         f"Iteration {iteration:02d} // safety refusal detected; stopping agent...",
                         callback,
                     )
-                    steps.append(AgentStep(iteration=iteration, thought=f"[refusal] {final_text}"))
+                    steps.append(
+                        AgentStep(
+                            iteration=iteration, thought=f"[refusal] {final_text}"
+                        )
+                    )
                     return AgentResult(
                         success=False,
                         final_answer=final_text,
@@ -245,11 +272,13 @@ class AgentOrchestrator:
                 tool_flag = _extract_flag(last_observed_text)
                 response_flag = _extract_flag(final_text)
                 flag = response_flag or tool_flag
-                unofficial_flag = _find_unofficial_flag(final_text) or _find_unofficial_flag(
-                    last_observed_text
-                )
+                unofficial_flag = _find_unofficial_flag(
+                    final_text
+                ) or _find_unofficial_flag(last_observed_text)
 
-                code_block = None if flag is not None else _CODE_BLOCK_RE.search(final_text)
+                code_block = (
+                    None if flag is not None else _CODE_BLOCK_RE.search(final_text)
+                )
                 if (
                     code_block is not None
                     and iteration < self.max_iterations
@@ -274,7 +303,10 @@ class AgentOrchestrator:
                         )
                     )
                     steps.append(
-                        AgentStep(iteration=iteration, thought="[auto-nudge: markdown code block]")
+                        AgentStep(
+                            iteration=iteration,
+                            thought="[auto-nudge: markdown code block]",
+                        )
                     )
                     continue
 
@@ -303,13 +335,13 @@ class AgentOrchestrator:
                             "only for Python solver code."
                         )
                         nudge_thought = "[auto-nudge: no tool call]"
-                    messages.append(
-                        Message(role="user", content=nudge_text)
-                    )
+                    messages.append(Message(role="user", content=nudge_text))
                     steps.append(AgentStep(iteration=iteration, thought=nudge_thought))
                     continue
 
-                self._notify(f"Iteration {iteration:02d} // final answer ready.", callback)
+                self._notify(
+                    f"Iteration {iteration:02d} // final answer ready.", callback
+                )
                 elapsed = round(time.perf_counter() - start_time, 4)
                 steps.append(AgentStep(iteration=iteration, thought=final_text))
                 return AgentResult(
@@ -348,8 +380,12 @@ class AgentOrchestrator:
                 self._notify(f"Iteration {iteration:02d} // {label}...", callback)
                 output_json = self.registry.execute(tc.name, tc.arguments)
                 last_observed_text = f"{last_observed_text}\n{output_json}"
-                step_calls.append({"id": tc.id, "name": tc.name, "arguments": tc.arguments})
-                step_results.append({"tool_call_id": tc.id, "name": tc.name, "output": output_json})
+                step_calls.append(
+                    {"id": tc.id, "name": tc.name, "arguments": tc.arguments}
+                )
+                step_results.append(
+                    {"tool_call_id": tc.id, "name": tc.name, "output": output_json}
+                )
 
                 messages.append(
                     Message(

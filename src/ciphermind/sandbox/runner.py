@@ -1,4 +1,3 @@
-
 import ast
 import os
 import re
@@ -34,20 +33,32 @@ _BLOCKED_OS_ATTRS: frozenset[str] = frozenset(
     {"system", "popen", "spawnl", "spawnlp", "execv", "execl", "fork", "kill"}
 )
 
-class SandboxResult(BaseModel):
 
-    success: bool = Field(..., description="True jika exit_code == 0 dan tidak timeout/diblokir.")
-    exit_code: int = Field(..., description="Exit code proses Python (-1 jika timeout/diblokir).")
-    stdout: str = Field(default="", description="Keluaran standar (stdout) yang ditangkap.")
-    stderr: str = Field(default="", description="Keluaran error (stderr) yang ditangkap.")
-    timed_out: bool = Field(default=False, description="True jika melebihi batas timeout.")
+class SandboxResult(BaseModel):
+    success: bool = Field(
+        ..., description="True jika exit_code == 0 dan tidak timeout/diblokir."
+    )
+    exit_code: int = Field(
+        ..., description="Exit code proses Python (-1 jika timeout/diblokir)."
+    )
+    stdout: str = Field(
+        default="", description="Keluaran standar (stdout) yang ditangkap."
+    )
+    stderr: str = Field(
+        default="", description="Keluaran error (stderr) yang ditangkap."
+    )
+    timed_out: bool = Field(
+        default=False, description="True jika melebihi batas timeout."
+    )
     duration_seconds: float = Field(..., description="Durasi eksekusi dalam detik.")
     blocked_reason: str | None = Field(
-        default=None, description="Alasan penolakan jika gagal pemeriksaan keamanan statis."
+        default=None,
+        description="Alasan penolakan jika gagal pemeriksaan keamanan statis.",
     )
     extracted_flag: str | None = Field(
         default=None, description="Pola CTF{...} yang ditemukan di stdout jika ada."
     )
+
 
 def _check_static_safety(code: str) -> str | None:
     try:
@@ -64,7 +75,9 @@ def _check_static_safety(code: str) -> str | None:
         elif isinstance(node, ast.ImportFrom) and node.module:
             root_pkg = node.module.split(".")[0]
             if root_pkg in _BLOCKED_MODULES:
-                return f"Import dari modul '{root_pkg}' diblokir oleh kebijakan sandbox."
+                return (
+                    f"Import dari modul '{root_pkg}' diblokir oleh kebijakan sandbox."
+                )
         elif isinstance(node, ast.Attribute):
             if (
                 isinstance(node.value, ast.Name)
@@ -74,10 +87,12 @@ def _check_static_safety(code: str) -> str | None:
                 return f"Pemanggilan 'os.{node.attr}' diblokir oleh kebijakan sandbox."
     return None
 
+
 def _truncate(text: str, limit: int) -> str:
     if len(text) <= limit:
         return text
     return text[:limit] + f"\n... [terpotong, total {len(text)} karakter]"
+
 
 def _apply_resource_limits(cpu_seconds: int) -> None:
     try:
@@ -89,8 +104,8 @@ def _apply_resource_limits(cpu_seconds: int) -> None:
     except Exception:
         pass
 
-class SandboxRunner:
 
+class SandboxRunner:
     def __init__(
         self,
         timeout_seconds: int = 60,
@@ -174,8 +189,16 @@ class SandboxRunner:
                 )
             except subprocess.TimeoutExpired as exc:
                 duration = round(time.perf_counter() - start, 4)
-                raw_out = exc.stdout.decode("utf-8", errors="replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
-                raw_err = exc.stderr.decode("utf-8", errors="replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+                raw_out = (
+                    exc.stdout.decode("utf-8", errors="replace")
+                    if isinstance(exc.stdout, bytes)
+                    else (exc.stdout or "")
+                )
+                raw_err = (
+                    exc.stderr.decode("utf-8", errors="replace")
+                    if isinstance(exc.stderr, bytes)
+                    else (exc.stderr or "")
+                )
                 return SandboxResult(
                     success=False,
                     exit_code=-1,

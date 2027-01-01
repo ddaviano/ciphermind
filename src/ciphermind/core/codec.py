@@ -1,4 +1,3 @@
-
 import base64
 import binascii
 import re
@@ -13,15 +12,21 @@ _OFFICIAL_FLAG_PREFIXES = frozenset(
 )
 _BRACED_PREFIX_RE = re.compile(r"^([A-Za-z0-9_]{2,32})\{([^}]+)\}$")
 
-class XorCandidate(BaseModel):
 
+class XorCandidate(BaseModel):
     key: int = Field(..., ge=0, le=255, description="Kunci byte (0-255).")
     key_char: str = Field(..., description="Representasi karakter atau hex dari kunci.")
-    plaintext: str = Field(..., description="Hasil dekripsi dalam bentuk teks UTF-8/latin-1.")
-    score: float = Field(..., description="Skor heuristik kemiripan dengan teks bahasa Inggris.")
+    plaintext: str = Field(
+        ..., description="Hasil dekripsi dalam bentuk teks UTF-8/latin-1."
+    )
+    score: float = Field(
+        ..., description="Skor heuristik kemiripan dengan teks bahasa Inggris."
+    )
+
 
 def _ensure_bytes(data: str | bytes) -> bytes:
     return data.encode("utf-8") if isinstance(data, str) else data
+
 
 def _decode_printable_text(raw: bytes) -> str | None:
     try:
@@ -30,10 +35,12 @@ def _decode_printable_text(raw: bytes) -> str | None:
         return None
     return decoded if decoded.strip().isprintable() else None
 
+
 def encode_base64(data: str | bytes, urlsafe: bool = False) -> str:
     raw = _ensure_bytes(data)
     encoded = base64.urlsafe_b64encode(raw) if urlsafe else base64.b64encode(raw)
     return encoded.decode("ascii")
+
 
 def decode_base64(text: str, urlsafe: bool = False) -> bytes:
     cleaned = text.strip()
@@ -48,9 +55,11 @@ def decode_base64(text: str, urlsafe: bool = False) -> bytes:
     except (binascii.Error, UnicodeEncodeError) as exc:
         raise ValueError(f"Input bukan Base64 yang valid: {exc}") from exc
 
+
 def encode_hex(data: str | bytes, prefix: bool = False) -> str:
     hex_str = _ensure_bytes(data).hex()
     return f"0x{hex_str}" if prefix else hex_str
+
 
 def decode_hex(text: str) -> bytes:
     cleaned = "".join(text.split())
@@ -65,6 +74,7 @@ def decode_hex(text: str) -> bytes:
     except ValueError as exc:
         raise ValueError(f"Input bukan hexadecimal yang valid: {exc}") from exc
 
+
 def rot13(text: str) -> str:
     result: list[str] = []
     for char in text:
@@ -77,16 +87,21 @@ def rot13(text: str) -> str:
             result.append(char)
     return "".join(result)
 
+
 def xor_single_byte(data: bytes, key: int) -> bytes:
     if not 0 <= key <= 255:
-        raise ValueError(f"Kunci XOR single-byte harus di antara 0 dan 255, diterima: {key}.")
+        raise ValueError(
+            f"Kunci XOR single-byte harus di antara 0 dan 255, diterima: {key}."
+        )
     return bytes(byte ^ key for byte in data)
+
 
 def xor_repeating_key(data: bytes, key: bytes) -> bytes:
     if not key:
         raise ValueError("Kunci XOR repeating-key tidak boleh kosong.")
     key_len = len(key)
     return bytes(byte ^ key[idx % key_len] for idx, byte in enumerate(data))
+
 
 def _score_english_text(raw: bytes) -> float:
     common_chars = set(b"etaoin shrdluETAOINSHRDLU{}_0123456789")
@@ -101,6 +116,7 @@ def _score_english_text(raw: bytes) -> float:
         else:
             score -= 5.0
     return score
+
 
 def bruteforce_xor_single_byte(data: bytes, top_n: int = 5) -> list[XorCandidate]:
     if not data or top_n <= 0:
@@ -122,6 +138,7 @@ def bruteforce_xor_single_byte(data: bytes, top_n: int = 5) -> list[XorCandidate
 
     candidates.sort(key=lambda item: item.score, reverse=True)
     return candidates[:top_n]
+
 
 def peel_encoding_layers(text: str, max_layers: int = 100) -> dict:
     current = text.strip()
@@ -158,8 +175,10 @@ def peel_encoding_layers(text: str, max_layers: int = 100) -> dict:
         if len(current) >= 8 and re.fullmatch(r"[A-Za-z2-7]+={0,6}", current):
             padded = current.upper() + "=" * (-len(current) % 8)
             try:
-                decoded = _decode_printable_text(base64.b32decode(padded, casefold=True))
-            except (binascii.Error, ValueError, UnicodeEncodeError):
+                decoded = _decode_printable_text(
+                    base64.b32decode(padded, casefold=True)
+                )
+            except binascii.Error, ValueError, UnicodeEncodeError:
                 decoded = None
             if decoded is not None and decoded != current:
                 current = decoded
@@ -172,7 +191,10 @@ def peel_encoding_layers(text: str, max_layers: int = 100) -> dict:
             len(compact_binary) >= 8
             and len(compact_binary) % 8 == 0
             and all(bit in "01" for bit in compact_binary)
-            and (len(binary_groups) == 1 or all(len(group) == 8 for group in binary_groups))
+            and (
+                len(binary_groups) == 1
+                or all(len(group) == 8 for group in binary_groups)
+            )
         ):
             raw = bytes(
                 int(compact_binary[index : index + 8], 2)
@@ -186,9 +208,8 @@ def peel_encoding_layers(text: str, max_layers: int = 100) -> dict:
 
         number_groups = current.split()
         numeric_decodings: list[tuple[str, str]] = []
-        if (
-            len(number_groups) >= 2
-            and all(re.fullmatch(r"[0-7]{1,3}", group) for group in number_groups)
+        if len(number_groups) >= 2 and all(
+            re.fullmatch(r"[0-7]{1,3}", group) for group in number_groups
         ):
             values = [int(group, 8) for group in number_groups]
             if all(value <= 255 for value in values):
@@ -196,9 +217,8 @@ def peel_encoding_layers(text: str, max_layers: int = 100) -> dict:
                 if decoded is not None and decoded != current:
                     numeric_decodings.append((decoded, "octal"))
 
-        if (
-            len(number_groups) >= 2
-            and all(re.fullmatch(r"[0-9]{1,3}", group) for group in number_groups)
+        if len(number_groups) >= 2 and all(
+            re.fullmatch(r"[0-9]{1,3}", group) for group in number_groups
         ):
             values = [int(group, 10) for group in number_groups]
             if all(32 <= value <= 126 for value in values):
@@ -232,7 +252,7 @@ def peel_encoding_layers(text: str, max_layers: int = 100) -> dict:
                     decoded = _decode_printable_text(raw)
                     if decoded is not None and decoded != current:
                         break
-                except (binascii.Error, ValueError, UnicodeEncodeError):
+                except binascii.Error, ValueError, UnicodeEncodeError:
                     decoded = None
             if decoded is not None and decoded != current:
                 current = decoded
@@ -243,7 +263,7 @@ def peel_encoding_layers(text: str, max_layers: int = 100) -> dict:
             try:
                 raw = base64.b85decode(current.encode("ascii"))
                 decoded = _decode_printable_text(raw)
-            except (binascii.Error, ValueError, UnicodeEncodeError):
+            except binascii.Error, ValueError, UnicodeEncodeError:
                 decoded = None
             if decoded is not None and decoded != current:
                 current = decoded
@@ -254,7 +274,7 @@ def peel_encoding_layers(text: str, max_layers: int = 100) -> dict:
                 adobe = current.startswith("<~") and current.endswith("~>")
                 raw = base64.a85decode(current.encode("ascii"), adobe=adobe)
                 decoded = _decode_printable_text(raw)
-            except (binascii.Error, ValueError, UnicodeEncodeError):
+            except binascii.Error, ValueError, UnicodeEncodeError:
                 decoded = None
             if decoded is not None and decoded != current:
                 current = decoded
@@ -263,8 +283,10 @@ def peel_encoding_layers(text: str, max_layers: int = 100) -> dict:
 
         if "%" in current:
             try:
-                unquoted = _decode_printable_text(urllib.parse.unquote_to_bytes(current))
-            except (UnicodeDecodeError, ValueError):
+                unquoted = _decode_printable_text(
+                    urllib.parse.unquote_to_bytes(current)
+                )
+            except UnicodeDecodeError, ValueError:
                 unquoted = None
             if unquoted is not None and unquoted != current:
                 current = unquoted

@@ -1,4 +1,3 @@
-
 import multiprocessing
 import re
 from collections.abc import Iterator
@@ -13,6 +12,7 @@ _OFFICIAL_FLAG_RE = re.compile(
     r"\b(ctf|academy|htb|picoctf|flag|ductf|uiuctf|csaw|seccon)\{([^}]+)\}",
     re.IGNORECASE,
 )
+
 
 def _extract_integer(text: str, names: tuple[str, ...]) -> tuple[int, str] | None:
     alternatives = "|".join(re.escape(name) for name in names)
@@ -29,11 +29,13 @@ def _extract_integer(text: str, names: tuple[str, ...]) -> tuple[int, str] | Non
     value = int(raw_value, 0) if raw_value.lower().startswith("0x") else int(raw_value)
     return value, raw_value
 
+
 def _continued_fraction(numerator: int, denominator: int) -> Iterator[int]:
     while denominator:
         quotient, remainder = divmod(numerator, denominator)
         yield quotient
         numerator, denominator = denominator, remainder
+
 
 def _wiener_private_exponent(e: int, n: int) -> int | None:
     previous_numerator, numerator = 0, 1
@@ -61,6 +63,7 @@ def _wiener_private_exponent(e: int, n: int) -> int | None:
             return d
     return None
 
+
 def _fermat_factors(n: int) -> tuple[int, int] | None:
     a = isqrt(n)
     if a * a < n:
@@ -76,6 +79,7 @@ def _fermat_factors(n: int) -> tuple[int, int] | None:
         a += 1
     return None
 
+
 def _factorint_worker(n: int, connection: Connection) -> None:
     from sympy import factorint
 
@@ -83,14 +87,17 @@ def _factorint_worker(n: int, connection: Connection) -> None:
     connection.send({int(prime): int(power) for prime, power in factors.items()})
     connection.close()
 
+
 def _bounded_factorint(n: int) -> dict[int, int] | None:
-    start_method = "fork" if "fork" in multiprocessing.get_all_start_methods() else "spawn"
+    start_method = (
+        "fork" if "fork" in multiprocessing.get_all_start_methods() else "spawn"
+    )
     context = multiprocessing.get_context(start_method)
     receiver, sender = context.Pipe(duplex=False)
     process = context.Process(target=_factorint_worker, args=(n, sender))
     try:
         process.start()
-    except (OSError, RuntimeError):
+    except OSError, RuntimeError:
         receiver.close()
         sender.close()
         return None
@@ -110,11 +117,14 @@ def _bounded_factorint(n: int) -> dict[int, int] | None:
             process.terminate()
         process.join()
 
+
 def _rsa_plaintext(
     n: int, ciphertext: int, private_exponent: int, method: str
 ) -> dict | None:
     message = pow(ciphertext, private_exponent, n)
-    raw = message.to_bytes(max(1, (message.bit_length() + 7) // 8), "big").lstrip(b"\x00")
+    raw = message.to_bytes(max(1, (message.bit_length() + 7) // 8), "big").lstrip(
+        b"\x00"
+    )
     try:
         plaintext = raw.decode("utf-8")
     except UnicodeDecodeError:
@@ -123,6 +133,7 @@ def _rsa_plaintext(
         return None
     return _solution("RSA", method, plaintext)
 
+
 def _solution(algorithm: str, method: str, plaintext: str) -> dict[str, str]:
     result = {"algorithm": algorithm, "method": method, "plaintext": plaintext}
     for match in _OFFICIAL_FLAG_RE.finditer(plaintext):
@@ -130,6 +141,7 @@ def _solution(algorithm: str, method: str, plaintext: str) -> dict[str, str]:
             result["flag"] = match.group(0)
             break
     return result
+
 
 def _solve_rsa(n: int, e: int, ciphertext: int) -> dict | None:
     if n <= 1 or n.bit_length() > _RSA_MAX_BITS or e <= 1 or ciphertext < 0:
@@ -151,27 +163,39 @@ def _solve_rsa(n: int, e: int, ciphertext: int) -> dict | None:
                 return result
 
     factorization = _bounded_factorint(n)
-    if not factorization or prod(prime**power for prime, power in factorization.items()) != n:
+    if (
+        not factorization
+        or prod(prime**power for prime, power in factorization.items()) != n
+    ):
         try:
             import json
             import urllib.request
 
             url = f"https://factordb.com{n}"
-            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=5) as resp:
+            with urllib.request.urlopen(
+                urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}),
+                timeout=5,
+            ) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             raw_factors = data.get("factors", [])
             if data.get("status") in ("FF", "P") and raw_factors:
                 factorization = {int(prime): int(power) for prime, power in raw_factors}
         except Exception:
             pass
-    if not factorization or prod(prime**power for prime, power in factorization.items()) != n:
+    if (
+        not factorization
+        or prod(prime**power for prime, power in factorization.items()) != n
+    ):
         return None
 
-    phi = prod(prime ** (power - 1) * (prime - 1) for prime, power in factorization.items())
+    phi = prod(
+        prime ** (power - 1) * (prime - 1) for prime, power in factorization.items()
+    )
     if gcd(e, phi) != 1:
         return None
     private_exponent = pow(e, -1, phi)
     return _rsa_plaintext(n, ciphertext, private_exponent, "factorint")
+
 
 def _extract_hex_ciphertext(text: str) -> bytes | None:
     match = re.search(
@@ -186,7 +210,10 @@ def _extract_hex_ciphertext(text: str) -> bytes | None:
     except ValueError:
         return None
 
-def _solve_diffie_hellman(p: int, public_a: int, private_b: int, ciphertext: bytes) -> dict | None:
+
+def _solve_diffie_hellman(
+    p: int, public_a: int, private_b: int, ciphertext: bytes
+) -> dict | None:
     if p <= 1 or p.bit_length() > _DH_MAX_BITS or private_b < 0 or not ciphertext:
         return None
 
@@ -214,6 +241,7 @@ def _solve_diffie_hellman(p: int, public_a: int, private_b: int, ciphertext: byt
                 return result
             candidates.append(result)
     return candidates[0] if candidates else None
+
 
 def try_auto_solve_math(text: str) -> dict | None:
     modulus = _extract_integer(text, ("n",))

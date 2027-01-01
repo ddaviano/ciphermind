@@ -1,29 +1,57 @@
-
 from collections import Counter
 
 from pydantic import BaseModel, Field
 
 _ENGLISH_FREQ: dict[str, float] = {
-    "A": 0.08167, "B": 0.01492, "C": 0.02782, "D": 0.04253, "E": 0.12702,
-    "F": 0.02228, "G": 0.02015, "H": 0.06094, "I": 0.06966, "J": 0.00153,
-    "K": 0.00772, "L": 0.04025, "M": 0.02406, "N": 0.06749, "O": 0.07507,
-    "P": 0.01929, "Q": 0.00095, "R": 0.05987, "S": 0.06327, "T": 0.09056,
-    "U": 0.02758, "V": 0.00978, "W": 0.02360, "X": 0.00150, "Y": 0.01974,
+    "A": 0.08167,
+    "B": 0.01492,
+    "C": 0.02782,
+    "D": 0.04253,
+    "E": 0.12702,
+    "F": 0.02228,
+    "G": 0.02015,
+    "H": 0.06094,
+    "I": 0.06966,
+    "J": 0.00153,
+    "K": 0.00772,
+    "L": 0.04025,
+    "M": 0.02406,
+    "N": 0.06749,
+    "O": 0.07507,
+    "P": 0.01929,
+    "Q": 0.00095,
+    "R": 0.05987,
+    "S": 0.06327,
+    "T": 0.09056,
+    "U": 0.02758,
+    "V": 0.00978,
+    "W": 0.02360,
+    "X": 0.00150,
+    "Y": 0.01974,
     "Z": 0.00074,
 }
 
-class CaesarCandidate(BaseModel):
 
-    shift: int = Field(..., ge=0, le=25, description="Pergeseran enkripsi (0-25, ROT13 = 13).")
+class CaesarCandidate(BaseModel):
+    shift: int = Field(
+        ..., ge=0, le=25, description="Pergeseran enkripsi (0-25, ROT13 = 13)."
+    )
     plaintext: str = Field(..., description="Teks hasil dekripsi.")
-    chi_squared: float = Field(..., ge=0.0, description="Skor Chi-Squared (semakin kecil semakin mirip bahasa Inggris).")
+    chi_squared: float = Field(
+        ...,
+        ge=0.0,
+        description="Skor Chi-Squared (semakin kecil semakin mirip bahasa Inggris).",
+    )
+
 
 class VigenereResult(BaseModel):
-
     key: str = Field(..., description="Estimasi kunci alfabet (huruf kapital).")
     key_length: int = Field(..., ge=1, description="Panjang kunci hasil estimasi IoC.")
-    ioc: float = Field(..., ge=0.0, description="Rata-rata Index of Coincidence terbaik.")
+    ioc: float = Field(
+        ..., ge=0.0, description="Rata-rata Index of Coincidence terbaik."
+    )
     plaintext: str = Field(..., description="Teks hasil dekripsi.")
+
 
 def _shift_char(char: str, shift: int) -> str:
     code = ord(char)
@@ -32,6 +60,7 @@ def _shift_char(char: str, shift: int) -> str:
     if 97 <= code <= 122:
         return chr((code - 97 - shift) % 26 + 97)
     return char
+
 
 def _chi_squared_score(text: str) -> float:
     letters = [ch.upper() for ch in text if ch.isascii() and ch.isalpha()]
@@ -47,6 +76,7 @@ def _chi_squared_score(text: str) -> float:
         score += ((observed - expected) ** 2) / expected
     return round(score, 4)
 
+
 def _index_of_coincidence(letters: list[str]) -> float:
     n = len(letters)
     if n < 2:
@@ -54,6 +84,7 @@ def _index_of_coincidence(letters: list[str]) -> float:
     counts = Counter(letters)
     numerator = sum(c * (c - 1) for c in counts.values())
     return numerator / (n * (n - 1))
+
 
 def bruteforce_caesar(text: str, top_n: int = 5) -> list[CaesarCandidate]:
     if not text or top_n <= 0:
@@ -70,6 +101,7 @@ def bruteforce_caesar(text: str, top_n: int = 5) -> list[CaesarCandidate]:
     candidates.sort(key=lambda item: item.chi_squared)
     return candidates[:top_n]
 
+
 def break_vigenere(ciphertext: str, max_key_length: int = 12) -> VigenereResult:
     letters = [ch.upper() for ch in ciphertext if ch.isascii() and ch.isalpha()]
     if len(letters) < 4:
@@ -83,8 +115,7 @@ def break_vigenere(ciphertext: str, max_key_length: int = 12) -> VigenereResult:
     best_diff = float("inf")
     for klen in range(1, upper_limit + 1):
         col_iocs = [
-            _index_of_coincidence(letters[offset::klen])
-            for offset in range(klen)
+            _index_of_coincidence(letters[offset::klen]) for offset in range(klen)
         ]
         avg_ioc = sum(col_iocs) / klen
         if avg_ioc >= 0.055:

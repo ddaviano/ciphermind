@@ -1,4 +1,3 @@
-
 import csv
 import json
 from collections import Counter
@@ -6,6 +5,7 @@ from pathlib import Path
 
 from benchmarks.run_eval import BENCHMARKS_DIR, run_evaluation
 from ciphermind.providers.base import LLMProvider, LLMResponse
+
 
 def test_benchmark_dataset_has_thirty_structured_samples() -> None:
     dataset_path = BENCHMARKS_DIR / "dataset.json"
@@ -26,6 +26,7 @@ def test_benchmark_dataset_has_thirty_structured_samples() -> None:
             chal_path = BENCHMARKS_DIR / sample["challenge_dir"]
             assert chal_path.is_dir()
             assert (chal_path / "chall.py").is_file()
+
 
 def test_run_evaluation_writes_csv(tmp_path: Path) -> None:
 

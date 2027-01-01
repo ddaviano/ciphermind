@@ -1,6 +1,5 @@
-
-from collections import Counter
 import string
+from collections import Counter
 
 _ENGLISH_FREQUENCIES = {
     "A": 0.08167,
@@ -31,12 +30,18 @@ _ENGLISH_FREQUENCIES = {
     "Z": 0.00074,
 }
 
+
 def analyze_ioc_and_substitution(text: str) -> dict:
-    letters = [character.upper() for character in text if character.isascii() and character.isalpha()]
+    letters = [
+        character.upper()
+        for character in text
+        if character.isascii() and character.isalpha()
+    ]
     counts = Counter(letters)
     sample_size = len(letters)
     ioc = (
-        sum(count * (count - 1) for count in counts.values()) / (sample_size * (sample_size - 1))
+        sum(count * (count - 1) for count in counts.values())
+        / (sample_size * (sample_size - 1))
         if sample_size > 1
         else 0.0
     )

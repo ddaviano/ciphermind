@@ -1,4 +1,3 @@
-
 import base64
 import binascii
 import json
@@ -29,13 +28,20 @@ _HEX_HASH_LENGTHS: dict[int, str] = {
     64: "SHA-256",
 }
 
-class DetectionResult(BaseModel):
 
-    kind: Literal["hash", "encoding"] = Field(..., description="Kategori temuan: hash atau encoding.")
+class DetectionResult(BaseModel):
+    kind: Literal["hash", "encoding"] = Field(
+        ..., description="Kategori temuan: hash atau encoding."
+    )
     name: str = Field(..., description="Nama algoritma hash atau skema encoding.")
-    confidence: float = Field(..., ge=0.0, le=1.0, description="Skor keyakinan (0.0 - 1.0).")
-    entropy: float = Field(..., ge=0.0, description="Shannon entropy dari string input.")
+    confidence: float = Field(
+        ..., ge=0.0, le=1.0, description="Skor keyakinan (0.0 - 1.0)."
+    )
+    entropy: float = Field(
+        ..., ge=0.0, description="Shannon entropy dari string input."
+    )
     reason: str = Field(..., description="Penjelasan singkat mengapa pola ini cocok.")
+
 
 def _decode_jwt_part(segment: str) -> dict | None:
     padded = segment + "=" * (-len(segment) % 4)
@@ -45,6 +51,7 @@ def _decode_jwt_part(segment: str) -> dict | None:
         return parsed if isinstance(parsed, dict) else None
     except Exception:
         return None
+
 
 def detect_hash(text: str) -> list[DetectionResult]:
     cleaned = text.strip()
@@ -99,6 +106,7 @@ def detect_hash(text: str) -> list[DetectionResult]:
         )
 
     return sorted(results, key=lambda item: item.confidence, reverse=True)
+
 
 def detect_encoding(text: str) -> list[DetectionResult]:
     cleaned = text.strip()
@@ -168,7 +176,9 @@ def detect_encoding(text: str) -> list[DetectionResult]:
                     base64.urlsafe_b64decode(cleaned.encode("ascii"))
 
                 has_padding = cleaned.endswith("=")
-                mixed_case = any(c.islower() for c in cleaned) and any(c.isupper() for c in cleaned)
+                mixed_case = any(c.islower() for c in cleaned) and any(
+                    c.isupper() for c in cleaned
+                )
                 if has_padding:
                     confidence = 0.90
                 elif mixed_case and len(cleaned) >= 8:
@@ -202,7 +212,7 @@ def detect_encoding(text: str) -> list[DetectionResult]:
                         reason="Valid Base32 character set; decoded result is printable UTF-8 text.",
                     )
                 )
-        except (binascii.Error, UnicodeDecodeError, ValueError):
+        except binascii.Error, UnicodeDecodeError, ValueError:
             pass
 
     compact_binary = "".join(cleaned.split())
@@ -248,6 +258,7 @@ def detect_encoding(text: str) -> list[DetectionResult]:
                 )
 
     return sorted(results, key=lambda item: item.confidence, reverse=True)
+
 
 def detect_all(text: str) -> list[DetectionResult]:
     combined = detect_hash(text) + detect_encoding(text)

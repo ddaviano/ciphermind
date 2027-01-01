@@ -1,4 +1,3 @@
-
 import os
 from pathlib import Path
 from typing import Literal
@@ -10,34 +9,35 @@ from ciphermind.providers.base import LLMProvider
 from ciphermind.providers.ollama import OllamaProvider
 from ciphermind.providers.openai_api import OpenAIAPIProvider
 
-class AgentConfig(BaseModel):
 
+class AgentConfig(BaseModel):
     max_iterations: int = Field(default=10, ge=1, le=50)
     temperature: float = Field(default=0.0, ge=0.0, le=2.0)
 
-class OllamaConfig(BaseModel):
 
+class OllamaConfig(BaseModel):
     base_url: str = "http://localhost:11434"
     model: str = "qwen2.5-coder:7b"
     timeout: float = 600.0
 
-class OpenAIAPIConfig(BaseModel):
 
+class OpenAIAPIConfig(BaseModel):
     base_url: str = "https://api.groq.com/openai/v1"
     model: str = "llama-3.3-70b-versatile"
     api_key_env: str = "CIPHERMIND_API_KEY"
     timeout: float = 60.0
 
-class ProvidersConfig(BaseModel):
 
+class ProvidersConfig(BaseModel):
     ollama: OllamaConfig = Field(default_factory=OllamaConfig)
     openai_api: OpenAIAPIConfig = Field(default_factory=OpenAIAPIConfig)
 
-class Settings(BaseModel):
 
+class Settings(BaseModel):
     active_provider: Literal["ollama", "openai_api"] = "ollama"
     agent: AgentConfig = Field(default_factory=AgentConfig)
     providers: ProvidersConfig = Field(default_factory=ProvidersConfig)
+
 
 def load_settings(path: str | Path = "config/settings.yaml") -> Settings:
     config_path = Path(path)
@@ -48,6 +48,7 @@ def load_settings(path: str | Path = "config/settings.yaml") -> Settings:
         raw_data = yaml.safe_load(fh) or {}
 
     return Settings.model_validate(raw_data)
+
 
 def create_provider(settings: Settings) -> LLMProvider:
     if settings.active_provider == "ollama":

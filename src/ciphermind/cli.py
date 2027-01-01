@@ -1,4 +1,3 @@
-
 import csv
 import platform
 import re
@@ -11,7 +10,6 @@ import typer
 from rich import box
 from rich.console import Console
 from rich.table import Table
-from rich.text import Text
 
 from ciphermind.agent.orchestrator import (
     AgentOrchestrator,
@@ -37,6 +35,7 @@ console = Console(highlight=False)
 
 _DIVIDER = "─" * 64
 
+
 def _get_hardware_telemetry() -> tuple[str, str]:
     cpu_model = ""
     try:
@@ -46,7 +45,7 @@ def _get_hardware_telemetry() -> tuple[str, str]:
                 cpu_model = value.strip()
                 if cpu_model:
                     break
-    except (OSError, UnicodeError):
+    except OSError, UnicodeError:
         pass
     cpu_model = cpu_model or platform.processor() or platform.machine() or "Unknown CPU"
 
@@ -62,7 +61,7 @@ def _get_hardware_telemetry() -> tuple[str, str]:
             text=True,
             timeout=1.5,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError, subprocess.TimeoutExpired:
         return cpu_model, "CPU Only"
 
     if result.returncode != 0:
@@ -74,18 +73,31 @@ def _get_hardware_telemetry() -> tuple[str, str]:
             gpu_entries.append(f"{name} (VRAM {used}/{total} MB)")
     return cpu_model, " | ".join(gpu_entries) if gpu_entries else "CPU Only"
 
+
 def _print_banner() -> tuple[str, str]:
     return _get_hardware_telemetry()
 
+
 def _print_header(section_title: str) -> None:
     console.print(f"[dim white]{_DIVIDER}[/dim white]")
-    console.print("[bold white]    .---.   |   .---.[/bold white]      [bold white]C I P H E R M I N D[/bold white]")
-    console.print(r"[white]   /  ∑  \  |  /  π  \ [/white]    [dim white]HYBRID CRYPTOGRAPHY & REASONING SUITE[/dim white]")
-    console.print("[white]  (  ( ≡ )--⊕--( ≡ )  )[/white]    [dim white]─────────────────────────────────────[/dim white]")
-    console.print(r"[white]   \  ∫  /  |  \  √  /[/white]     [dim white]Autonomous ReAct & Deterministic Engine[/dim white]")
-    console.print("[bold white]    '---'   |   '---'[/bold white]      [dim white]v0.1.0 // Deterministic + ReAct Core[/dim white]")
+    console.print(
+        "[bold white]    .---.   |   .---.[/bold white]      [bold white]C I P H E R M I N D[/bold white]"
+    )
+    console.print(
+        r"[white]   /  ∑  \  |  /  π  \ [/white]    [dim white]HYBRID CRYPTOGRAPHY & REASONING SUITE[/dim white]"
+    )
+    console.print(
+        "[white]  (  ( ≡ )--⊕--( ≡ )  )[/white]    [dim white]─────────────────────────────────────[/dim white]"
+    )
+    console.print(
+        r"[white]   \  ∫  /  |  \  √  /[/white]     [dim white]Autonomous ReAct & Deterministic Engine[/dim white]"
+    )
+    console.print(
+        "[bold white]    '---'   |   '---'[/bold white]      [dim white]v0.1.0 // Deterministic + ReAct Core[/dim white]"
+    )
     console.print(f"[dim white]{_DIVIDER}[/dim white]")
     console.print(f"[bold white]{section_title}[/bold white]")
+
 
 @app.command()
 def scan(
@@ -107,7 +119,9 @@ def scan(
     detections = detect_all(raw_text)
 
     _print_header("[CIPHERMIND // SCAN]")
-    console.print(f"[dim white]Source          :[/dim white] [white]{source_label}[/white]")
+    console.print(
+        f"[dim white]Source          :[/dim white] [white]{source_label}[/white]"
+    )
     console.print(
         f"[dim white]Length          :[/dim white] [white]{report.distribution.total_length} chars[/white] "
         f"[dim]({report.distribution.unique_count} unique)[/dim]"
@@ -153,7 +167,10 @@ def scan(
         final_text = peel["final_text"]
         if len(final_text) > 200:
             final_text = final_text[:200] + "..."
-        console.print(f"[dim white]Final Text     :[/dim white] [white]{final_text}[/white]")
+        console.print(
+            f"[dim white]Final Text     :[/dim white] [white]{final_text}[/white]"
+        )
+
 
 @app.command()
 def solve(
@@ -167,7 +184,11 @@ def solve(
     ] = Path("config/settings.yaml"),
     provider: Annotated[
         Optional[str],
-        typer.Option("--provider", "-p", help="Override the active provider ('ollama' or 'openai_api')."),
+        typer.Option(
+            "--provider",
+            "-p",
+            help="Override the active provider ('ollama' or 'openai_api').",
+        ),
     ] = None,
     model: Annotated[
         Optional[str],
@@ -175,26 +196,36 @@ def solve(
     ] = None,
     max_iterations: Annotated[
         Optional[int],
-        typer.Option("--max-iterations", help="Maximum number of ReAct agent iterations."),
+        typer.Option(
+            "--max-iterations", help="Maximum number of ReAct agent iterations."
+        ),
     ] = None,
     verbose: Annotated[
         bool,
-        typer.Option("--verbose", "-v", help="Show tool-call details for each iteration."),
+        typer.Option(
+            "--verbose", "-v", help="Show tool-call details for each iteration."
+        ),
     ] = False,
     writeup: Annotated[
         Optional[Path],
-        typer.Option("--writeup", help="Save a Markdown write-up when the challenge is solved."),
+        typer.Option(
+            "--writeup", help="Save a Markdown write-up when the challenge is solved."
+        ),
     ] = None,
     hint: Annotated[
         Optional[str],
-        typer.Option("--hint", "-H", help="Additional challenge context or a solving hint."),
+        typer.Option(
+            "--hint", "-H", help="Additional challenge context or a solving hint."
+        ),
     ] = None,
 ) -> None:
     cpu_model, gpu_telemetry = _print_banner()
     settings = load_settings(config)
     if provider is not None:
         if provider not in ("ollama", "openai_api"):
-            console.print(f"[bold white]Error:[/bold white] [white]Unknown provider '{provider}'.[/white]")
+            console.print(
+                f"[bold white]Error:[/bold white] [white]Unknown provider '{provider}'.[/white]"
+            )
             raise typer.Exit(code=1)
         settings.active_provider = provider
 
@@ -268,10 +299,14 @@ def solve(
         auto_solution = try_auto_solve_math(preprocessing["final_text"])
 
     prepass_flag = (
-        _extract_flag(preprocessing["final_text"]) if preprocessing is not None else None
+        _extract_flag(preprocessing["final_text"])
+        if preprocessing is not None
+        else None
     )
     if prepass_flag is None and auto_solution is not None:
-        prepass_flag = auto_solution.get("flag") or _extract_flag(auto_solution["plaintext"])
+        prepass_flag = auto_solution.get("flag") or _extract_flag(
+            auto_solution["plaintext"]
+        )
 
     hash_short_circuit = False
     hash_lookup_result = None
@@ -380,13 +415,17 @@ def solve(
 
     display_target = target
     if target_path.is_file() and inline_content is not None:
-        preview = inline_content.strip().splitlines()[0] if inline_content.strip() else ""
+        preview = (
+            inline_content.strip().splitlines()[0] if inline_content.strip() else ""
+        )
         if len(preview) > 80:
             preview = preview[:77] + "..."
         display_target = f"{preview} ({target_path.name})" if preview else target
 
     _print_header("[CIPHERMIND // SOLVE]")
-    console.print(f"[dim white]Target     :[/dim white] [white]{display_target}[/white]")
+    console.print(
+        f"[dim white]Target     :[/dim white] [white]{display_target}[/white]"
+    )
     if result.iterations == 0:
         console.print(
             "[dim white]Backend    :[/dim white] "
@@ -403,7 +442,9 @@ def solve(
         console.print("[bold white]Trace[/bold white]")
         for step in result.steps:
             tools_used = ", ".join(c["name"] for c in step.tool_calls) or "final_answer"
-            console.print(f"  [dim]iter {step.iteration:02d} :[/dim] [white]{tools_used}[/white]")
+            console.print(
+                f"  [dim]iter {step.iteration:02d} :[/dim] [white]{tools_used}[/white]"
+            )
 
     console.print(f"[dim white]{_DIVIDER}[/dim white]")
     if result.extracted_flag or result.status == "solved":
@@ -416,13 +457,17 @@ def solve(
         status_label = "UNSOLVED (Max Iterations)"
     else:
         status_label = "UNSOLVED (No Valid Flag)"
-    console.print(f"[dim white]Status     :[/dim white] [bold white]{status_label}[/bold white]")
+    console.print(
+        f"[dim white]Status     :[/dim white] [bold white]{status_label}[/bold white]"
+    )
     console.print(
         f"[dim white]Metrics    :[/dim white] [white]{result.iterations} iterations[/white] "
         f"[dim]({result.latency_seconds:.2f}s)[/dim]"
     )
     if result.extracted_flag:
-        console.print(f"[dim white]Flag       :[/dim white] [bold white]{result.extracted_flag}[/bold white]")
+        console.print(
+            f"[dim white]Flag       :[/dim white] [bold white]{result.extracted_flag}[/bold white]"
+        )
 
     if result.final_answer:
         console.print(f"[dim white]{_DIVIDER}[/dim white]")
@@ -459,9 +504,14 @@ def solve(
                 flag=result.extracted_flag,
             )
         except OSError as exc:
-            console.print(f"[bold white]Write-up error:[/bold white] [white]{exc}[/white]")
+            console.print(
+                f"[bold white]Write-up error:[/bold white] [white]{exc}[/white]"
+            )
             raise typer.Exit(code=1) from exc
-        console.print(f"[dim white]Write-up  :[/dim white] [white]{output_path}[/white]")
+        console.print(
+            f"[dim white]Write-up  :[/dim white] [white]{output_path}[/white]"
+        )
+
 
 def _run_solve_with_spinner(orchestrator: AgentOrchestrator, task_prompt: str):
     with console.status(
@@ -475,8 +525,10 @@ def _run_solve_with_spinner(orchestrator: AgentOrchestrator, task_prompt: str):
             status_callback=lambda text: spinner.update(f"[white]{text}[/white]"),
         )
 
+
 def main() -> None:
     app()
+
 
 if __name__ == "__main__":
     app()

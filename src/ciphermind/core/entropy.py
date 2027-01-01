@@ -1,12 +1,11 @@
-
 import math
 from collections import Counter
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
-class CharacterDistribution(BaseModel):
 
+class CharacterDistribution(BaseModel):
     total_length: int = Field(..., description="Total jumlah karakter atau byte.")
     unique_count: int = Field(..., description="Jumlah simbol unik yang muncul.")
     counts: dict[str, int] = Field(
@@ -24,27 +23,37 @@ class CharacterDistribution(BaseModel):
         description="Rasio karakter ASCII yang dapat dibaca (kode 32-126 plus whitespace umum).",
     )
 
-class EntropyReport(BaseModel):
 
-    shannon_entropy: float = Field(..., ge=0.0, description="Nilai Shannon entropy (bit/simbol).")
+class EntropyReport(BaseModel):
+    shannon_entropy: float = Field(
+        ..., ge=0.0, description="Nilai Shannon entropy (bit/simbol)."
+    )
     max_possible_entropy: float = Field(
-        ..., ge=0.0, description="Batas atas teoritis entropi berdasarkan jumlah simbol unik."
+        ...,
+        ge=0.0,
+        description="Batas atas teoritis entropi berdasarkan jumlah simbol unik.",
     )
     normalized_entropy: float = Field(
-        ..., ge=0.0, le=1.0, description="Entropi ternormalisasi (0.0 = seragam, 1.0 = acak sempurna)."
+        ...,
+        ge=0.0,
+        le=1.0,
+        description="Entropi ternormalisasi (0.0 = seragam, 1.0 = acak sempurna).",
     )
     classification: Literal["empty", "low", "medium", "high"] = Field(
         ..., description="Kategori heuristik tingkat keacakan data."
     )
     distribution: CharacterDistribution
 
+
 def _to_symbols(data: str | bytes) -> list[str]:
     if isinstance(data, bytes):
         return [f"{byte:02x}" for byte in data]
     return list(data)
 
+
 def _is_printable_byte(byte_val: int) -> bool:
     return 32 <= byte_val <= 126 or byte_val in (9, 10, 13)
+
 
 def shannon_entropy(data: str | bytes) -> float:
     if not data:
@@ -61,6 +70,7 @@ def shannon_entropy(data: str | bytes) -> float:
 
     return round(entropy, 6)
 
+
 def character_distribution(data: str | bytes) -> CharacterDistribution:
     if not data:
         return CharacterDistribution(
@@ -76,7 +86,9 @@ def character_distribution(data: str | bytes) -> CharacterDistribution:
     ordered_counts = dict(Counter(symbols).most_common())
     frequencies = {sym: round(cnt / total, 6) for sym, cnt in ordered_counts.items()}
 
-    raw_bytes = data if isinstance(data, bytes) else data.encode("utf-8", errors="replace")
+    raw_bytes = (
+        data if isinstance(data, bytes) else data.encode("utf-8", errors="replace")
+    )
     printable_count = sum(1 for b in raw_bytes if _is_printable_byte(b))
     printable_ratio = round(printable_count / len(raw_bytes), 6)
 
@@ -87,6 +99,7 @@ def character_distribution(data: str | bytes) -> CharacterDistribution:
         frequencies=frequencies,
         printable_ratio=printable_ratio,
     )
+
 
 def analyze_entropy(data: str | bytes) -> EntropyReport:
     dist = character_distribution(data)

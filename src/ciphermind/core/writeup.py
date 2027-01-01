@@ -1,12 +1,13 @@
-
-from pathlib import Path
 import re
+from pathlib import Path
 from typing import Any
+
 
 def _markdown_fence(content: str, language: str = "") -> str:
     longest = max((len(run.group()) for run in re.finditer(r"`+", content)), default=0)
     fence = "`" * max(3, longest + 1)
     return f"{fence}{language}\n{content}\n{fence}"
+
 
 def render_writeup(
     *,
@@ -19,7 +20,9 @@ def render_writeup(
     solution_scripts: list[str],
     flag: str,
 ) -> str:
-    methods_list = "\n".join(f"- `{method}`" for method in methods) or "- Deterministic pre-pass"
+    methods_list = (
+        "\n".join(f"- `{method}`" for method in methods) or "- Deterministic pre-pass"
+    )
     trace_entries: list[str] = []
     for step in trace:
         iteration = step.get("iteration", "?")
@@ -34,8 +37,12 @@ def render_writeup(
                 f"- Result (`{result.get('name', 'unknown')}`): "
                 f"{result.get('output', '')}"
             )
-    trace_text = "\n".join(trace_entries) or "Deterministic pre-pass solved the challenge."
-    scripts = "\n\n".join(_markdown_fence(script, "python") for script in solution_scripts)
+    trace_text = (
+        "\n".join(trace_entries) or "Deterministic pre-pass solved the challenge."
+    )
+    scripts = "\n\n".join(
+        _markdown_fence(script, "python") for script in solution_scripts
+    )
     if not scripts:
         scripts = "No Python solver script was required."
 
@@ -56,6 +63,7 @@ def render_writeup(
         "## Python solution\n"
         f"{scripts}\n"
     )
+
 
 def export_writeup(
     path: str | Path,

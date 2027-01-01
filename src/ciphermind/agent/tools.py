@@ -1,12 +1,11 @@
-
 import json
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from ciphermind.core.advanced_crypto import analyze_ioc_and_substitution
-from ciphermind.core.classical import break_vigenere, bruteforce_caesar
 from ciphermind.core.auto_crypto import try_auto_solve_math
+from ciphermind.core.classical import break_vigenere, bruteforce_caesar
 from ciphermind.core.codec import (
     bruteforce_xor_single_byte,
     decode_base64,
@@ -21,6 +20,7 @@ from ciphermind.core.entropy import analyze_entropy
 from ciphermind.core.hasher import lookup_hash_wordlist
 from ciphermind.sandbox.runner import SandboxRunner
 
+
 def _format_bytes_result(raw: bytes) -> dict[str, Any]:
     text = raw.decode("utf-8", errors="replace")
     return {
@@ -29,49 +29,65 @@ def _format_bytes_result(raw: bytes) -> dict[str, Any]:
         "length": len(raw),
     }
 
+
 def _parse_input_bytes(text: str, input_format: str) -> bytes:
     if input_format == "hex":
         return decode_hex(text)
     return text.encode("utf-8")
 
+
 def tool_analyze_entropy(data: str) -> dict[str, Any]:
     report = analyze_entropy(data)
     return report.model_dump()
 
+
 def tool_analyze_ioc_and_substitution(text: str) -> dict[str, Any]:
     return analyze_ioc_and_substitution(text)
+
 
 def tool_detect_pattern(text: str) -> dict[str, Any]:
     results = detect_all(text)
     return {"candidates": [item.model_dump() for item in results]}
 
+
 def tool_decode_base64(text: str, urlsafe: bool = False) -> dict[str, Any]:
     raw = decode_base64(text, urlsafe=urlsafe)
     return _format_bytes_result(raw)
+
 
 def tool_decode_hex(text: str) -> dict[str, Any]:
     raw = decode_hex(text)
     return _format_bytes_result(raw)
 
+
 def tool_rot13(text: str) -> dict[str, Any]:
     return {"text": rot13(text)}
 
+
 def tool_peel_encoding_layers(text: str, max_layers: int = 25) -> dict[str, Any]:
     return peel_encoding_layers(text, max_layers=max_layers)
+
 
 def tool_try_auto_solve_math(text: str) -> dict[str, Any]:
     solution = try_auto_solve_math(text)
     return {"solved": solution is not None, "solution": solution}
 
-def tool_xor_single_byte(text: str, key: int, input_format: str = "utf8") -> dict[str, Any]:
+
+def tool_xor_single_byte(
+    text: str, key: int, input_format: str = "utf8"
+) -> dict[str, Any]:
     raw = _parse_input_bytes(text, input_format)
     decoded = xor_single_byte(raw, key)
     return _format_bytes_result(decoded)
 
-def tool_xor_repeating_key(text: str, key: str, input_format: str = "utf8") -> dict[str, Any]:
+
+def tool_xor_repeating_key(
+    text: str, key: str, input_format: str = "utf8"
+) -> dict[str, Any]:
     raw = _parse_input_bytes(text, input_format)
     decoded = xor_repeating_key(raw, key.encode("utf-8"))
     return _format_bytes_result(decoded)
+
 
 def tool_bruteforce_xor_single_byte(
     text: str, input_format: str = "hex", top_n: int = 3
@@ -80,13 +96,16 @@ def tool_bruteforce_xor_single_byte(
     candidates = bruteforce_xor_single_byte(raw, top_n=top_n)
     return {"candidates": [c.model_dump() for c in candidates]}
 
+
 def tool_bruteforce_caesar(text: str, top_n: int = 5) -> dict[str, Any]:
     candidates = bruteforce_caesar(text, top_n=top_n)
     return {"candidates": [c.model_dump() for c in candidates]}
 
+
 def tool_break_vigenere(ciphertext: str, max_key_length: int = 12) -> dict[str, Any]:
     result = break_vigenere(ciphertext, max_key_length=max_key_length)
     return result.model_dump()
+
 
 def tool_lookup_hash_wordlist(hash_str: str) -> dict[str, Any]:
     result = lookup_hash_wordlist(hash_str)
@@ -94,8 +113,8 @@ def tool_lookup_hash_wordlist(hash_str: str) -> dict[str, Any]:
         return {"found": False, "hash_value": hash_str.strip().lower()}
     return {"found": True, **result.model_dump()}
 
-class ToolRegistry:
 
+class ToolRegistry:
     def __init__(self) -> None:
         self._schemas: dict[str, dict[str, Any]] = {}
         self._handlers: dict[str, Callable[..., dict[str, Any]]] = {}
@@ -134,6 +153,7 @@ class ToolRegistry:
         except Exception as exc:
             return json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False)
 
+
 def build_default_registry(
     workspace_dir: str | Path | None = None,
     sandbox_timeout: int = 60,
@@ -148,7 +168,10 @@ def build_default_registry(
         parameters={
             "type": "object",
             "properties": {
-                "data": {"type": "string", "description": "String input yang akan dianalisis entropinya."}
+                "data": {
+                    "type": "string",
+                    "description": "String input yang akan dianalisis entropinya.",
+                }
             },
             "required": ["data"],
         },
@@ -164,7 +187,10 @@ def build_default_registry(
         parameters={
             "type": "object",
             "properties": {
-                "text": {"type": "string", "description": "Teks/ciphertext alfabetik untuk dianalisis."}
+                "text": {
+                    "type": "string",
+                    "description": "Teks/ciphertext alfabetik untuk dianalisis.",
+                }
             },
             "required": ["text"],
         },
@@ -177,7 +203,10 @@ def build_default_registry(
         parameters={
             "type": "object",
             "properties": {
-                "text": {"type": "string", "description": "String kandidat hash atau data ter-encode."}
+                "text": {
+                    "type": "string",
+                    "description": "String kandidat hash atau data ter-encode.",
+                }
             },
             "required": ["text"],
         },
@@ -190,7 +219,10 @@ def build_default_registry(
         parameters={
             "type": "object",
             "properties": {
-                "text": {"type": "string", "description": "String Base64 yang akan didekode."},
+                "text": {
+                    "type": "string",
+                    "description": "String Base64 yang akan didekode.",
+                },
                 "urlsafe": {
                     "type": "boolean",
                     "description": "Set true jika menggunakan varian Base64 URL-safe (- dan _).",
@@ -208,7 +240,10 @@ def build_default_registry(
         parameters={
             "type": "object",
             "properties": {
-                "text": {"type": "string", "description": "String hexadecimal yang akan didekode."}
+                "text": {
+                    "type": "string",
+                    "description": "String hexadecimal yang akan didekode.",
+                }
             },
             "required": ["text"],
         },
@@ -221,7 +256,10 @@ def build_default_registry(
         parameters={
             "type": "object",
             "properties": {
-                "text": {"type": "string", "description": "Teks yang akan di-encode/decode dengan ROT13."}
+                "text": {
+                    "type": "string",
+                    "description": "Teks yang akan di-encode/decode dengan ROT13.",
+                }
             },
             "required": ["text"],
         },
@@ -239,7 +277,10 @@ def build_default_registry(
         parameters={
             "type": "object",
             "properties": {
-                "text": {"type": "string", "description": "String berlapis yang akan dikupas."},
+                "text": {
+                    "type": "string",
+                    "description": "String berlapis yang akan dikupas.",
+                },
                 "max_layers": {
                     "type": "integer",
                     "description": "Batas maksimum lapisan yang dicoba dikupas.",
@@ -260,7 +301,10 @@ def build_default_registry(
         parameters={
             "type": "object",
             "properties": {
-                "text": {"type": "string", "description": "Teks soal yang memuat parameter kriptografi."}
+                "text": {
+                    "type": "string",
+                    "description": "Teks soal yang memuat parameter kriptografi.",
+                }
             },
             "required": ["text"],
         },
@@ -273,8 +317,14 @@ def build_default_registry(
         parameters={
             "type": "object",
             "properties": {
-                "text": {"type": "string", "description": "Data input (UTF-8 atau hex)."},
-                "key": {"type": "integer", "description": "Kunci integer antara 0 dan 255."},
+                "text": {
+                    "type": "string",
+                    "description": "Data input (UTF-8 atau hex).",
+                },
+                "key": {
+                    "type": "integer",
+                    "description": "Kunci integer antara 0 dan 255.",
+                },
                 "input_format": {
                     "type": "string",
                     "enum": ["utf8", "hex"],
@@ -293,8 +343,14 @@ def build_default_registry(
         parameters={
             "type": "object",
             "properties": {
-                "text": {"type": "string", "description": "Data input (UTF-8 atau hex)."},
-                "key": {"type": "string", "description": "Kunci string untuk XOR berulang."},
+                "text": {
+                    "type": "string",
+                    "description": "Data input (UTF-8 atau hex).",
+                },
+                "key": {
+                    "type": "string",
+                    "description": "Kunci string untuk XOR berulang.",
+                },
                 "input_format": {
                     "type": "string",
                     "enum": ["utf8", "hex"],
@@ -313,7 +369,10 @@ def build_default_registry(
         parameters={
             "type": "object",
             "properties": {
-                "text": {"type": "string", "description": "Ciphertext (biasanya dalam format 'hex')."},
+                "text": {
+                    "type": "string",
+                    "description": "Ciphertext (biasanya dalam format 'hex').",
+                },
                 "input_format": {
                     "type": "string",
                     "enum": ["hex", "utf8"],
@@ -337,7 +396,10 @@ def build_default_registry(
         parameters={
             "type": "object",
             "properties": {
-                "text": {"type": "string", "description": "Ciphertext Caesar atau ROT13."},
+                "text": {
+                    "type": "string",
+                    "description": "Ciphertext Caesar atau ROT13.",
+                },
                 "top_n": {
                     "type": "integer",
                     "description": "Jumlah kandidat teratas yang dikembalikan.",
@@ -355,7 +417,10 @@ def build_default_registry(
         parameters={
             "type": "object",
             "properties": {
-                "ciphertext": {"type": "string", "description": "Ciphertext Vigenere yang akan dipecahkan."},
+                "ciphertext": {
+                    "type": "string",
+                    "description": "Ciphertext Vigenere yang akan dipecahkan.",
+                },
                 "max_key_length": {
                     "type": "integer",
                     "description": "Batas maksimum panjang kunci yang diuji.",
@@ -373,7 +438,10 @@ def build_default_registry(
         parameters={
             "type": "object",
             "properties": {
-                "hash_str": {"type": "string", "description": "String hash MD5, SHA-1, atau SHA-256."}
+                "hash_str": {
+                    "type": "string",
+                    "description": "String hash MD5, SHA-1, atau SHA-256.",
+                }
             },
             "required": ["hash_str"],
         },
@@ -383,7 +451,9 @@ def build_default_registry(
     def _safe_resolve_file(filename: str) -> Path:
         target = (base_dir / filename).resolve()
         if not target.is_relative_to(base_dir):
-            raise ValueError(f"Akses ditolak: '{filename}' berada di luar direktori challenge.")
+            raise ValueError(
+                f"Akses ditolak: '{filename}' berada di luar direktori challenge."
+            )
         return target
 
     def tool_list_ctf_files() -> dict[str, Any]:

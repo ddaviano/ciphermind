@@ -1,7 +1,7 @@
-
 from pathlib import Path
 
 from ciphermind.core.writeup import export_writeup, render_writeup
+
 
 def test_render_writeup_includes_target_methods_trace_script_and_flag() -> None:
     report = render_writeup(
@@ -30,6 +30,7 @@ def test_render_writeup_includes_target_methods_trace_script_and_flag() -> None:
     assert "run_python_solver" in report
     assert "print('CTF{writeup}')" in report
     assert "CTF{writeup}" in report
+
 
 def test_export_writeup_writes_markdown_to_requested_path(tmp_path: Path) -> None:
     destination = tmp_path / "report.md"

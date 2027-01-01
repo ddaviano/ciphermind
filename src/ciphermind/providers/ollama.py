@@ -1,4 +1,3 @@
-
 import json
 import re
 from typing import Any
@@ -7,8 +6,8 @@ import httpx
 
 from ciphermind.providers.base import LLMProvider, LLMResponse, Message, ToolCall
 
-class OllamaProvider(LLMProvider):
 
+class OllamaProvider(LLMProvider):
     def __init__(
         self,
         base_url: str = "http://localhost:11434",
@@ -75,7 +74,9 @@ class OllamaProvider(LLMProvider):
             return None
 
         cleaned = content.strip()
-        fenced = re.fullmatch(r"```json\s*(.*?)\s*```", cleaned, re.IGNORECASE | re.DOTALL)
+        fenced = re.fullmatch(
+            r"```json\s*(.*?)\s*```", cleaned, re.IGNORECASE | re.DOTALL
+        )
         if fenced:
             cleaned = fenced.group(1).strip()
 
@@ -114,7 +115,9 @@ class OllamaProvider(LLMProvider):
         tool_specs = []
         for tool in tools:
             function = tool.get("function")
-            if not isinstance(function, dict) or not isinstance(function.get("name"), str):
+            if not isinstance(function, dict) or not isinstance(
+                function.get("name"), str
+            ):
                 continue
             tool_specs.append(
                 {
@@ -129,7 +132,9 @@ class OllamaProvider(LLMProvider):
             f"{json.dumps(tool_specs, ensure_ascii=False, separators=(',', ':'))}"
         )
         updated = [dict(message) for message in messages]
-        system_message = next((message for message in updated if message["role"] == "system"), None)
+        system_message = next(
+            (message for message in updated if message["role"] == "system"), None
+        )
         if system_message is None:
             updated.insert(0, {"role": "system", "content": instruction})
         else:

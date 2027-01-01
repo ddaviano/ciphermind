@@ -1,6 +1,3 @@
-# Konfigurasi utama CipherMind Agent
-# Ubah active_provider ke "ollama" (lokal) atau "openai_api" (Groq / OpenRouter / OpenAI)
-
 active_provider: "ollama"
 
 agent:
@@ -14,9 +11,7 @@ providers:
     timeout: 600.0
 
   openai_api:
-    # Contoh endpoint: https://api.groq.com/openai/v1 atau https://openrouter.ai/api/v1
     base_url: "https://api.groq.com/openai/v1"
     model: "llama-3.3-70b-versatile"
-    # Nama environment variable yang menyimpan API key (jangan tulis key langsung di file ini)
     api_key_env: "CIPHERMIND_API_KEY"
     timeout: 60.0

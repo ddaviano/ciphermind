@@ -1,4 +1,3 @@
-
 import argparse
 import csv
 import json
@@ -16,6 +15,7 @@ from ciphermind.core.detector import detect_all
 from ciphermind.providers.base import LLMProvider
 
 BENCHMARKS_DIR = Path(__file__).resolve().parent
+
 
 def _evaluate_sample(
     sample: dict[str, Any],
@@ -56,8 +56,12 @@ def _evaluate_sample(
             )
             result = orchestrator.run(sample["prompt"])
             iterations = result.iterations
-            predicted = result.extracted_flag or result.final_answer.splitlines()[0][:120]
-            solved = (result.extracted_flag == expected) or (expected in result.final_answer)
+            predicted = (
+                result.extracted_flag or result.final_answer.splitlines()[0][:120]
+            )
+            solved = (result.extracted_flag == expected) or (
+                expected in result.final_answer
+            )
             if result.status == "refused":
                 error_msg = "model_refusal"
     except Exception as exc:
@@ -75,6 +79,7 @@ def _evaluate_sample(
         "latency_seconds": latency,
         "error": error_msg,
     }
+
 
 def run_evaluation(
     dataset_path: Path = BENCHMARKS_DIR / "dataset.json",
@@ -129,6 +134,7 @@ def run_evaluation(
 
     return rows
 
+
 def print_summary(rows: list[dict[str, Any]], output_csv: Path) -> None:
     console = Console()
     table = Table(title="CipherMind Benchmark Evaluation Results")
@@ -163,13 +169,29 @@ def print_summary(rows: list[dict[str, Any]], output_csv: Path) -> None:
     )
     console.print(f"[dim]Hasil CSV disimpan ke: {output_csv}[/dim]")
 
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Jalankan benchmark evaluasi CipherMind Agent.")
-    parser.add_argument("--config", type=Path, default=BENCHMARKS_DIR.parent / "config" / "settings.yaml")
+    parser = argparse.ArgumentParser(
+        description="Jalankan benchmark evaluasi CipherMind Agent."
+    )
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=BENCHMARKS_DIR.parent / "config" / "settings.yaml",
+    )
     parser.add_argument("--output", type=Path, default=BENCHMARKS_DIR / "results.csv")
-    parser.add_argument("--provider", type=str, default=None, help="Override provider ('ollama' atau 'openai_api').")
-    parser.add_argument("--model", type=str, default=None, help="Override nama model LLM.")
-    parser.add_argument("--limit", type=int, default=None, help="Batasi jumlah sampel yang diuji.")
+    parser.add_argument(
+        "--provider",
+        type=str,
+        default=None,
+        help="Override provider ('ollama' atau 'openai_api').",
+    )
+    parser.add_argument(
+        "--model", type=str, default=None, help="Override nama model LLM."
+    )
+    parser.add_argument(
+        "--limit", type=int, default=None, help="Batasi jumlah sampel yang diuji."
+    )
     args = parser.parse_args()
 
     rows = run_evaluation(
@@ -180,6 +202,7 @@ def main() -> None:
         limit=args.limit,
     )
     print_summary(rows, args.output)
+
 
 if __name__ == "__main__":
     main()

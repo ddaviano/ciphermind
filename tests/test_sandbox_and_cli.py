@@ -1,4 +1,3 @@
-
 import hashlib
 import json
 from pathlib import Path
@@ -16,6 +15,7 @@ from ciphermind.sandbox.runner import SandboxRunner
 
 runner = CliRunner()
 
+
 def test_sandbox_executes_valid_script_and_extracts_flag() -> None:
     sbx = SandboxRunner(timeout_seconds=5)
     code = "print('hitung:', 2 + 2)\nprint('CTF{sandbox_ok_123}')"
@@ -27,8 +27,10 @@ def test_sandbox_executes_valid_script_and_extracts_flag() -> None:
     assert res.extracted_flag == "CTF{sandbox_ok_123}"
     assert res.timed_out is False
 
+
 def test_sandbox_default_timeout_is_60_seconds() -> None:
     assert SandboxRunner().timeout_seconds == 60
+
 
 def test_sandbox_enforces_timeout() -> None:
     sbx = SandboxRunner(timeout_seconds=1)
@@ -37,6 +39,7 @@ def test_sandbox_enforces_timeout() -> None:
     assert res.success is False
     assert res.timed_out is True
     assert "TimeoutError" in res.stderr
+
 
 def test_sandbox_blocks_dangerous_imports_and_calls() -> None:
     sbx = SandboxRunner(timeout_seconds=5)
@@ -51,13 +54,17 @@ def test_sandbox_blocks_dangerous_imports_and_calls() -> None:
     assert res_os.blocked_reason is not None
     assert "os.system" in res_os.blocked_reason
 
+
 def test_sandbox_isolates_environment_variables(monkeypatch) -> None:
     monkeypatch.setenv("CIPHERMIND_API_KEY", "super-secret-host-key")
     sbx = SandboxRunner(timeout_seconds=5)
-    res = sbx.run("import os\nprint('KEY=' + os.environ.get('CIPHERMIND_API_KEY', 'MISSING'))")
+    res = sbx.run(
+        "import os\nprint('KEY=' + os.environ.get('CIPHERMIND_API_KEY', 'MISSING'))"
+    )
 
     assert res.success is True
     assert "KEY=MISSING" in res.stdout
+
 
 def test_ctf_file_tools_and_path_traversal_guard(tmp_path: Path) -> None:
     (tmp_path / "chall.py").write_text("e = 3\n", encoding="utf-8")
@@ -71,12 +78,14 @@ def test_ctf_file_tools_and_path_traversal_guard(tmp_path: Path) -> None:
     assert read_ok["ok"] is True
     assert "e = 3" in read_ok["result"]["content"]
 
-    traversal = json.loads(registry.execute("read_ctf_file", {"filename": "../etc/passwd"}))
+    traversal = json.loads(
+        registry.execute("read_ctf_file", {"filename": "../etc/passwd"})
+    )
     assert traversal["ok"] is False
     assert "di luar direktori" in traversal["error"]
 
-class _RetryScriptedProvider(LLMProvider):
 
+class _RetryScriptedProvider(LLMProvider):
     def __init__(self) -> None:
         self.calls = 0
 
@@ -93,7 +102,9 @@ class _RetryScriptedProvider(LLMProvider):
                 ]
             )
         if self.calls == 2:
-            assert any("ZeroDivisionError" in m.content for m in messages if m.role == "tool")
+            assert any(
+                "ZeroDivisionError" in m.content for m in messages if m.role == "tool"
+            )
             return LLMResponse(
                 tool_calls=[
                     ToolCall(
@@ -103,16 +114,22 @@ class _RetryScriptedProvider(LLMProvider):
                     )
                 ]
             )
-        return LLMResponse(content="Berhasil memperbaiki skrip! Flag: CTF{auto_retry_works}")
+        return LLMResponse(
+            content="Berhasil memperbaiki skrip! Flag: CTF{auto_retry_works}"
+        )
+
 
 def test_agent_auto_retry_on_sandbox_error(tmp_path: Path) -> None:
     registry = build_default_registry(workspace_dir=tmp_path)
-    orchestrator = AgentOrchestrator(provider=_RetryScriptedProvider(), registry=registry)
+    orchestrator = AgentOrchestrator(
+        provider=_RetryScriptedProvider(), registry=registry
+    )
     result = orchestrator.run("Pecahkan tantangan CTF.")
 
     assert result.success is True
     assert result.iterations == 3
     assert result.extracted_flag == "CTF{auto_retry_works}"
+
 
 def test_cli_scan_string_and_file(tmp_path: Path) -> None:
     res_str = runner.invoke(app, ["scan", "5d41402abc4b2a76b9719d911017c592"])
@@ -128,6 +145,7 @@ def test_cli_scan_string_and_file(tmp_path: Path) -> None:
     assert "Layers Peeled" in res_file.stdout
     assert "base64" in res_file.stdout
     assert "CTF{cli_scan_ok}" in res_file.stdout
+
 
 def test_hardware_telemetry_reads_cpu_and_nvidia_smi() -> None:
     with (
@@ -149,6 +167,7 @@ def test_hardware_telemetry_reads_cpu_and_nvidia_smi() -> None:
     assert run.call_args.args[0][0] == "nvidia-smi"
     assert run.call_args.kwargs["timeout"] <= 10
 
+
 def test_cli_solve_with_mocked_provider(tmp_path: Path) -> None:
     chall_file = tmp_path / "chall.txt"
     chall_file.write_text("Q1RGe2NsaV9zb2x2ZV9va30=", encoding="utf-8")
@@ -162,6 +181,7 @@ def test_cli_solve_with_mocked_provider(tmp_path: Path) -> None:
 
     assert res.exit_code == 0
     assert "CTF{cli_solve_ok}" in res.stdout
+
 
 def test_cli_solve_inlines_small_utf8_file_in_initial_prompt(tmp_path: Path) -> None:
     challenge = tmp_path / "small.txt"
@@ -187,6 +207,7 @@ def test_cli_solve_inlines_small_utf8_file_in_initial_prompt(tmp_path: Path) -> 
     assert "list_ctf_files" not in mock_provider.prompt
     assert "read_ctf_file" not in mock_provider.prompt
 
+
 def test_cli_solve_adds_hint_at_start_of_initial_prompt() -> None:
     hint = "Referensi RFC 6238 dan panjang ciphertext yang tidak lazim."
     target_hash = hashlib.sha256(b"not in fixed dictionary").hexdigest()
@@ -207,8 +228,11 @@ def test_cli_solve_adds_hint_at_start_of_initial_prompt() -> None:
         )
 
     assert result.exit_code == 0
-    assert mock_provider.prompt.startswith(f"Primary context from the user (--hint):\n{hint}")
+    assert mock_provider.prompt.startswith(
+        f"Primary context from the user (--hint):\n{hint}"
+    )
     assert target_hash in mock_provider.prompt
+
 
 def test_cli_hash_short_circuit_solves_known_local_wordlist_hash() -> None:
     digest = hashlib.sha256(b"ctf").hexdigest()
@@ -224,6 +248,7 @@ def test_cli_hash_short_circuit_solves_known_local_wordlist_hash() -> None:
     assert "0 iterations" in result.stdout
     assert "SHA-256 hash matched the local wordlist: ctf" in result.stdout
 
+
 def test_cli_hash_short_circuit_stops_when_local_wordlist_has_no_match() -> None:
     digest = hashlib.sha256(b"not in fixed dictionary").hexdigest()
 
@@ -237,6 +262,7 @@ def test_cli_hash_short_circuit_stops_when_local_wordlist_has_no_match() -> None
     assert "UNSOLVED (Hash Not Found in Wordlist)" in result.stdout
     assert "0 iterations" in result.stdout
     assert "Hash Not Found in Wordlist" in result.stdout
+
 
 def test_cli_solve_adds_deterministic_prepass_to_initial_prompt() -> None:
     plaintext = "Prepass plaintext"
@@ -257,6 +283,7 @@ def test_cli_solve_adds_deterministic_prepass_to_initial_prompt() -> None:
     assert result.exit_code == 0
     assert "Steps: base64 -> strip_byte_wrapper" in mock_provider.prompt
     assert f"Decoded text: {rot13(plaintext)}" in mock_provider.prompt
+
 
 def test_cli_solve_preprocesses_single_file_content(tmp_path: Path) -> None:
     plaintext = "File prepass"
@@ -279,6 +306,7 @@ def test_cli_solve_preprocesses_single_file_content(tmp_path: Path) -> None:
     assert "Steps: base64 -> strip_byte_wrapper" in mock_provider.prompt
     assert f"Decoded text: {rot13(plaintext)}" in mock_provider.prompt
 
+
 def test_cli_solve_skips_llm_and_exports_writeup_when_prepass_finds_flag(
     tmp_path: Path,
 ) -> None:
@@ -288,7 +316,9 @@ def test_cli_solve_skips_llm_and_exports_writeup_when_prepass_finds_flag(
 
     with patch(
         "ciphermind.cli.create_provider",
-        side_effect=AssertionError("LLM provider must not be created for solved pre-pass"),
+        side_effect=AssertionError(
+            "LLM provider must not be created for solved pre-pass"
+        ),
     ):
         result = runner.invoke(app, ["solve", target, "--writeup", str(writeup)])
 
@@ -302,6 +332,7 @@ def test_cli_solve_skips_llm_and_exports_writeup_when_prepass_finds_flag(
     assert flag in report
     assert "not used; deterministic pre-pass" in report
 
+
 def test_cli_solve_skips_llm_when_math_prepass_finds_flag() -> None:
     p, q, exponent = 1_000_000_007, 1_000_000_009, 17
     modulus = p * q
@@ -312,7 +343,9 @@ def test_cli_solve_skips_llm_when_math_prepass_finds_flag() -> None:
 
     with patch(
         "ciphermind.cli.create_provider",
-        side_effect=AssertionError("LLM provider must not be created for solved pre-pass"),
+        side_effect=AssertionError(
+            "LLM provider must not be created for solved pre-pass"
+        ),
     ):
         result = runner.invoke(app, ["solve", target])
 

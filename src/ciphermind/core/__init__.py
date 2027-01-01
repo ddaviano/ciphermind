@@ -1,12 +1,11 @@
-
 from ciphermind.core.advanced_crypto import analyze_ioc_and_substitution
+from ciphermind.core.auto_crypto import try_auto_solve_math
 from ciphermind.core.classical import (
     CaesarCandidate,
     VigenereResult,
     break_vigenere,
     bruteforce_caesar,
 )
-from ciphermind.core.auto_crypto import try_auto_solve_math
 from ciphermind.core.codec import (
     XorCandidate,
     bruteforce_xor_single_byte,

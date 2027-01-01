@@ -1,4 +1,3 @@
-
 import json
 from typing import Any
 
@@ -6,8 +5,8 @@ import httpx
 
 from ciphermind.providers.base import LLMProvider, LLMResponse, Message, ToolCall
 
-class OpenAIAPIProvider(LLMProvider):
 
+class OpenAIAPIProvider(LLMProvider):
     def __init__(
         self,
         base_url: str = "https://api.groq.com/openai/v1",
@@ -89,7 +88,9 @@ class OpenAIAPIProvider(LLMProvider):
 
         url = f"{self.base_url}/chat/completions"
         if self._client is not None:
-            response = self._client.post(url, headers=headers, json=body, timeout=self.timeout)
+            response = self._client.post(
+                url, headers=headers, json=body, timeout=self.timeout
+            )
         else:
             with httpx.Client(timeout=self.timeout) as client:
                 response = client.post(url, headers=headers, json=body)

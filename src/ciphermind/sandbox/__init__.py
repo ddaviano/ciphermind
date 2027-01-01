@@ -1,4 +1,3 @@
-
-from ciphermind.sandbox.runner import SandboxRunner, SandboxResult
+from ciphermind.sandbox.runner import SandboxResult, SandboxRunner
 
 __all__ = ["SandboxResult", "SandboxRunner"]
